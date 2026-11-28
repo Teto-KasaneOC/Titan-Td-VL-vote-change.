@@ -136,6 +136,12 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 .card.unobtainable{filter:drop-shadow(0 0 5px rgba(255,255,255,.16))}
 .card.unobtainable:hover{filter:drop-shadow(0 0 14px rgba(255,255,255,.4))}
 .mini.unobtainable,.orow.unobtainable{border-color:#3b4250}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.filters button{font:inherit;font-weight:800;font-size:14px;color:var(--text);background:#0d141c;border:2px solid var(--fc);border-radius:999px;padding:8px 18px;cursor:pointer;transition:.15s}
+.filters button:hover{box-shadow:0 0 12px var(--fc)}
+.filters button.on{background:var(--fc);color:#05070a;box-shadow:0 0 14px var(--fc)}
+.filters button[data-f=secret].on{color:#fff}
+.filters button[data-f=shiny].on{background:linear-gradient(120deg,#ff3b3b,#ffb02e,#f5ff3b,#3bff7a,#3bd1ff,#8a5bff,#ff3bd4)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:560px){h1{font-size:32px}.grid{grid-template-columns:repeat(2,1fr);gap:14px}.imgbox{width:92px;height:92px}}
@@ -151,6 +157,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
   <section class="panel page on" id="page-list">
     <h1>Value List</h1>
+    <p class="note">Fact: Shiny values are always 2.2x to 2.5x the main unit's value.</p>
+    <div class="filters" id="filters"></div>
     <div class="tools">
       <label class="search"><div>
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -498,6 +506,19 @@ for (const r in data) data[r].forEach(({ name, price, demand, imageUrl }) => {
   all.push({ name, price, demand, rarity: r, imageUrl: imageUrl || "" });
 });
 
+/* rarity tabs: [rarity key, label] */
+const FILTERS = [["all","All"],["item","Items"],["secret","Secret"],["mythic","Mythical"],["legendary","Legendary"],["epic","Epic"],["shiny","Shiny"]];
+let filter = "all";
+const filtersEl = document.getElementById("filters");
+filtersEl.innerHTML = FILTERS.map(([k, label]) =>
+  `<button data-f="${k}" class="${k === "all" ? "on" : ""}" style="--fc:${k === "all" ? "#2ab8f0" : RARITIES[k]}">${label}</button>`).join("");
+filtersEl.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  filter = b.dataset.f;
+  filtersEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
 const grid = document.getElementById("grid");
 const q = document.getElementById("q");
 const sortEl = document.getElementById("sort");
@@ -506,7 +527,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function render() {
   const term = q.value.trim().toLowerCase();
-  const list = all.filter(u => !term || u.name.toLowerCase().includes(term) || u.rarity.includes(term));
+  const list = all.filter(u => (filter === "all" || u.rarity === filter) && (!term || u.name.toLowerCase().includes(term) || u.rarity.includes(term)));
   const s = sortEl.value;
   list.sort((a, b) =>
     s === "price-desc" ? b.price - a.price :

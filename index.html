@@ -70,7 +70,12 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 /* votes page */
 .note{max-width:780px;margin:16px auto 0;text-align:center;color:#c3d8e6;background:#0b141d;border:2px solid #1f3a50;border-radius:14px;padding:12px 18px;font-size:14px;line-height:1.5}
 .note + .note{margin-top:10px}
-#vgrid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+.vsec{margin-top:34px}
+.vsec .grid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+.vsec h2{font-size:26px;font-style:italic;font-weight:900;color:var(--cyan);text-shadow:0 0 12px rgba(42,184,240,.5)}
+.vsec.hot h2{color:#ff6a3d;text-shadow:0 0 14px rgba(255,106,61,.55)}
+.vsec.avoided h2{color:#8fb3cc;text-shadow:none}
+.vsub{color:var(--muted);font-size:14px;margin:4px 0 16px}
 .vbar{width:100%;height:10px;border-radius:999px;background:#ff4d5e;overflow:hidden}
 .vbar i{display:block;height:100%;background:#3ddc84;transition:width .25s}
 .vbar.none{background:#26323d}
@@ -164,7 +169,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         <input id="vq" type="search" placeholder="Search units and items..." autocomplete="off">
       </div></label>
     </div>
-    <div class="grid" id="vgrid"></div>
+    <div id="vgrid"></div>
   </section>
   <section class="panel page" id="page-calculator">
     <h1>Value Calculator</h1>
@@ -568,22 +573,50 @@ function outcome(u) {
            extra: ": " + fmt(u.price) + " to " + fmt(to) };
 }
 
+/* ---------- vote sections (based on the shared totals in VOTE_COUNTS) ----------
+   Avoided = no raise/drop votes, or more stable votes than raise + drop
+   Hot     = the most raise/drop votes: top HOT_SLOTS units that also have at least HOT_MIN raise/drop votes
+   Basic   = everything else that got raise/drop votes */
+const HOT_SLOTS = 10, HOT_MIN = 50;
+const SECTIONS = [
+  { key: "hot",     title: "This Week's Hot Votes",   sub: "The most raise and drop votes." },
+  { key: "basic",   title: "This Week's Basic Votes", sub: "A few raise and drop votes." },
+  { key: "avoided", title: "Avoided",                 sub: "No votes, or mostly stable votes." }
+];
+const act = n => { const t = Object.assign({ raise: 0, drop: 0 }, VOTE_COUNTS[n]); return t.raise + t.drop; };
+function sectionOf() {
+  const live = all.filter(u => act(u.name) > 0 && (VOTE_COUNTS[u.name].stable || 0) <= act(u.name))
+                  .sort((x, y) => act(y.name) - act(x.name));
+  const hot = new Set(live.slice(0, HOT_SLOTS).filter(u => act(u.name) >= HOT_MIN).map(u => u.name));
+  const basic = new Set(live.filter(u => !hot.has(u.name)).map(u => u.name));
+  return u => hot.has(u.name) ? "hot" : basic.has(u.name) ? "basic" : "avoided";
+}
+
+function voteCard(u) {
+  const o = outcome(u), t = tally(u.name), n = t.raise + t.drop, pick = mine[u.name];
+  const btn = (k, txt) => `<button class="vb ${k}${pick === k ? " sel" : ""}" data-v="${k}">${txt}</button>`;
+  return `<div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
+    <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
+    <div class="name">${esc(u.name)}</div>
+    <div class="pill">Value: ${fmt(u.price)}</div>
+    <div class="vbar${n ? "" : " none"}"><i style="width:${o.pct === null ? 0 : o.pct}%"></i></div>
+    <div class="vtxt"><span class="r">Raise ${o.pct === null ? 0 : o.pct}%</span><span class="d">Drop ${o.pct === null ? 0 : 100 - o.pct}%</span></div>
+    <div class="res ${o.cls}">${o.label}${o.extra}</div>
+    <div class="vbtns">${btn("raise", "Vote Raise")}${btn("stable", "Vote Stable")}${btn("drop", "Vote Drop")}</div>
+  </div></div></div>`;
+}
+
 function renderVotes() {
-  const term = vq.value.trim().toLowerCase();
+  const term = vq.value.trim().toLowerCase(), which = sectionOf();
   const list = all.filter(u => !term || u.name.toLowerCase().includes(term) || u.rarity.includes(term));
-  vgrid.innerHTML = list.length ? list.map(u => {
-    const o = outcome(u), t = tally(u.name), n = t.raise + t.drop, pick = mine[u.name];
-    const btn = (k, txt) => `<button class="vb ${k}${pick === k ? " sel" : ""}" data-v="${k}">${txt}</button>`;
-    return `<div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
-      <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
-      <div class="name">${esc(u.name)}</div>
-      <div class="pill">Value: ${fmt(u.price)}</div>
-      <div class="vbar${n ? "" : " none"}"><i style="width:${o.pct === null ? 0 : o.pct}%"></i></div>
-      <div class="vtxt"><span class="r">Raise ${o.pct === null ? 0 : o.pct}%</span><span class="d">Drop ${o.pct === null ? 0 : 100 - o.pct}%</span></div>
-      <div class="res ${o.cls}">${o.label}${o.extra}</div>
-      <div class="vbtns">${btn("raise", "Vote Raise")}${btn("stable", "Vote Stable")}${btn("drop", "Vote Drop")}</div>
-    </div></div></div>`;
-  }).join("") : `<p class="empty">Nothing matches that search.</p>`;
+  const html = SECTIONS.map(sec => {
+    const items = list.filter(u => which(u) === sec.key);
+    if (sec.key !== "avoided") items.sort((x, y) => act(y.name) - act(x.name));
+    if (!items.length && term) return "";
+    return `<section class="vsec ${sec.key}"><h2>${sec.title}</h2><p class="vsub">${sec.sub}</p>` +
+      (items.length ? `<div class="grid">${items.map(voteCard).join("")}</div>` : `<p class="none-yet">No units here yet.</p>`) + `</section>`;
+  }).join("");
+  vgrid.innerHTML = html || `<p class="empty">Nothing matches that search.</p>`;
 }
 vq.addEventListener("input", renderVotes);
 vgrid.addEventListener("click", e => {

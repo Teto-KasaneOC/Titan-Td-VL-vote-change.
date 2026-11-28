@@ -137,7 +137,7 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 /* bottom bar for the calculator */
 .dock{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(7,12,18,.97);border-top:2px solid var(--cyan);box-shadow:0 -8px 30px rgba(0,0,0,.6);padding:10px clamp(12px,3vw,40px) 12px}
 body.calc-on .dock{display:block}
-body.calc-on{padding-bottom:260px}
+body.calc-on{padding-bottom:310px}
 .dock-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .dsel{display:flex;align-items:center;gap:8px;min-width:200px;flex:1 1 200px;font-size:13px;line-height:1.25}
 .dsel img{width:38px;height:38px;object-fit:contain;border-radius:8px;background:#1a1d23;flex:none}
@@ -147,12 +147,15 @@ body.calc-on{padding-bottom:260px}
 .amt button:hover{border-color:var(--cyan)}
 .amt input{width:64px;text-align:center;font:inherit;font-weight:800;color:var(--text);background:#0d141c;border:2px solid #25384a;border-radius:8px;padding:5px 4px}
 .dbtn{font:inherit;font-weight:800;font-size:14px;color:#05070a;border:2px solid transparent;border-radius:999px;padding:9px 18px;cursor:pointer;transition:.15s}
-.dbtn.offer{background:var(--cyan)}
+.dbtn.give{background:var(--cyan)}
 .dbtn.recv{background:#ffc21a}
 .dbtn:hover{filter:brightness(1.15);box-shadow:0 0 14px rgba(255,255,255,.3)}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 4px 6px;margin-top:8px}
-.strip .mini{flex:0 0 96px}
-@media(max-width:900px){.csides{grid-template-columns:1fr}.cmid{order:-1;position:static}body.calc-on{padding-bottom:300px}}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:14px 4px 10px;margin-top:10px;scrollbar-color:#2ab8f0 #0a1118}
+.strip .mini{flex:0 0 124px;padding:10px 6px;gap:5px}
+.strip .mini img{width:88px;height:88px}
+.strip .mini span{font-size:12.5px;min-height:30px}
+.strip .mini em{font-size:12.5px}
+@media(max-width:900px){.csides{grid-template-columns:1fr}.cmid{order:-1;position:static}body.calc-on{padding-bottom:340px}}
 .card.secret .pill.rar{color:#fff;background:#2b0a62;border-color:#4b16a8}
 .card.unobtainable .pill.rar{color:#fff;background:#000;border-color:#3b4250}
 .card.unobtainable .edge{outline:1px solid #3b4250}
@@ -243,7 +246,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <input id="amt" type="number" min="1" max="999" value="1" inputmode="numeric">
       <button id="amtInc" aria-label="Raise amount">+</button>
     </div>
-    <button class="dbtn offer" id="addOffer">Add to Offer</button>
+    <button class="dbtn give" id="addOffer">Add to Offer</button>
     <button class="dbtn recv" id="addRecv">Add to Receive</button>
   </div>
   <div class="strip" id="strip"></div>

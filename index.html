@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titan Fall Tower Defense | Value List</title>
+<style>
+:root{
+  --bg:#05070a; --panel:#070c12; --cyan:#2ab8f0; --cyan-d:#146a8f; --text:#e8f4fb; --muted:#7f95a6;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  min-height:100vh; color:var(--text); background:var(--bg);
+  background-image:radial-gradient(900px 500px at 50% -120px,rgba(42,184,240,.16),transparent 70%);
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; padding:24px 16px 60px;
+}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* panels share the Units-menu look: dark fill, cyan outline */
+.panel{background:var(--panel);border:2px solid var(--cyan);border-radius:8px;box-shadow:0 0 18px rgba(42,184,240,.25),inset 0 0 30px rgba(42,184,240,.05)}
+.nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px}
+.nav button{
+  font:inherit;font-weight:800;font-size:16px;color:var(--text);cursor:pointer;
+  background:#0d141c;border:2px solid #25384a;border-radius:8px;padding:10px 22px;transition:.15s;
+}
+.nav button:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(42,184,240,.4)}
+.nav button.on{background:linear-gradient(135deg,#1f6f95,#154a66);border-color:var(--cyan);box-shadow:0 0 14px rgba(42,184,240,.55)}
+
+.page{display:none;padding:26px 22px 30px}
+.page.on{display:block}
+h1{text-align:center;font-size:42px;font-style:italic;font-weight:900;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 16px rgba(42,184,240,.6)}
+
+.tools{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 26px}
+.search{flex:1 1 320px;padding:2px;border-radius:999px;background:linear-gradient(90deg,#25384a,#25384a);transition:.2s}
+.search:focus-within{background:linear-gradient(90deg,#2ab8f0,#a24bff,#ff2b3d,#ffc21a,#2ab8f0);background-size:300% 100%;animation:slide 5s linear infinite;box-shadow:0 0 22px rgba(42,184,240,.45)}
+.search div{display:flex;align-items:center;gap:10px;background:#0a1118;border-radius:999px;padding:0 18px}
+.search svg{width:20px;height:20px;flex:none;stroke:var(--cyan);fill:none;stroke-width:2.4}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;padding:14px 0}
+.search input::placeholder{color:var(--muted)}
+select{font:inherit;font-weight:700;color:var(--text);background:#0d141c;border:2px solid #25384a;border-radius:999px;padding:12px 18px;cursor:pointer}
+select:hover,select:focus{border-color:var(--cyan);outline:0}
+@keyframes slide{to{background-position:300% 0}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:16px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* card: only the beveled outline carries the rarity color */
+.card{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 45%,transparent));transition:transform .18s,filter .18s}
+.card:hover{transform:translateY(-5px);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 85%,transparent))}
+.edge{background:var(--c);padding:3px;border-radius:20px}
+.in{background:#06090e;border-radius:17px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .18s}
+.card:hover .in{background:#0b121a}
+.imgbox{width:76px;height:76px;border-radius:14px;background:#1a1d23;border:3px solid #3b4049;display:grid;place-items:center;overflow:hidden}
+.imgbox img{width:100%;height:100%;object-fit:contain}
+.name{font-weight:800;font-size:13px;text-align:center;line-height:1.2;min-height:32px;display:grid;place-items:center}
+.pill{width:100%;text-align:center;font-weight:800;font-size:12px;padding:4px 6px;border-radius:999px;border:2px solid #34455a;background:#111a24}
+.pill.rar{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#0a0f15)}
+.pill.dem{color:#ffd48a}
+.pill.uttv{display:flex;align-items:center;justify-content:center;gap:6px;color:#e6d6ff;border-color:#6a4fa8;background:#1a1330}
+.pill.uttv img{width:18px;height:18px;object-fit:contain}
+.vote{
+  width:100%;margin-top:2px;font:inherit;font-weight:800;font-size:11px;color:var(--cyan);cursor:pointer;
+  background:transparent;border:2px solid var(--cyan-d);border-radius:8px;padding:6px 4px;transition:.15s;
+}
+.vote:hover{background:var(--cyan);color:#021018;border-color:var(--cyan)}
+
+.shiny .edge{background:linear-gradient(120deg,#ff3b3b,#ffb02e,#f5ff3b,#3bff7a,#3bd1ff,#8a5bff,#ff3bd4,#ff3b3b);background-size:300% 100%;animation:slide 6s linear infinite}
+.shiny .pill.rar{background:linear-gradient(120deg,#33141c,#2e2a12,#12301f,#122a33,#2a1a3d);color:#f1e6ff;border-color:#b99aff}
+
+/* votes page */
+.note{max-width:780px;margin:16px auto 0;text-align:center;color:#c3d8e6;background:#0b141d;border:2px solid #1f3a50;border-radius:14px;padding:12px 18px;font-size:14px;line-height:1.5}
+.note + .note{margin-top:10px}
+#vgrid{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+.vbar{width:100%;height:10px;border-radius:999px;background:#ff4d5e;overflow:hidden}
+.vbar i{display:block;height:100%;background:#3ddc84;transition:width .25s}
+.vbar.none{background:#26323d}
+.vtxt{display:flex;justify-content:space-between;width:100%;font-size:12px;font-weight:800}
+.vtxt .r{color:#3ddc84}.vtxt .d{color:#ff4d5e}
+.res{width:100%;text-align:center;font-size:12px;font-weight:800;color:#c3d8e6;min-height:16px}
+.res.raise{color:#3ddc84}.res.drop{color:#ff4d5e}
+.vbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%}
+.vb{font:inherit;font-weight:800;font-size:10.5px;white-space:nowrap;padding:7px 0;border-radius:8px;border:2px solid var(--b);color:var(--b);background:transparent;cursor:pointer;transition:.12s}
+.vb:hover,.vb.sel{background:var(--b);color:#05070a}
+.vb.raise{--b:#3ddc84}.vb.stable{--b:#8fb3cc}.vb.drop{--b:#ff4d5e}
+
+/* side panel */
+.side{position:fixed;top:0;right:0;height:100%;width:min(320px,88vw);transform:translateX(100%);transition:transform .25s;z-index:30;background:var(--panel);border-left:2px solid var(--cyan);box-shadow:-8px 0 30px rgba(0,0,0,.5)}
+.side.open{transform:none}
+.side-in{height:100%;overflow:auto;padding:22px 18px}
+.side h2{color:var(--cyan);font-size:22px;font-style:italic;margin-bottom:14px}
+.side-tab{position:absolute;left:-42px;top:38%;writing-mode:vertical-rl;font:inherit;font-weight:800;font-size:14px;color:var(--text);cursor:pointer;background:linear-gradient(135deg,#1f6f95,#154a66);border:2px solid var(--cyan);border-right:0;border-radius:10px 0 0 10px;padding:14px 8px}
+.chg{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0d141c;border:2px solid #25384a;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px;font-weight:700}
+.chg b{font-size:13px;white-space:nowrap}
+.chg.up b{color:#3ddc84}.chg.down b{color:#ff4d5e}
+.none-yet{color:var(--muted);font-size:14px;line-height:1.5}
+
+/* value calculator */
+.verdict{max-width:620px;margin:20px auto 0;text-align:center;font-weight:800;font-size:18px;padding:12px 18px;border-radius:14px;border:2px solid #25384a;background:#0b141d;color:#c3d8e6}
+.verdict.win{border-color:#3ddc84;color:#3ddc84}.verdict.lose{border-color:#ff4d5e;color:#ff4d5e}.verdict.fair{border-color:#ffc21a;color:#ffc21a}
+.verdict button{margin-left:12px;font:inherit;font-size:13px;font-weight:800;color:var(--text);background:#0d141c;border:2px solid #25384a;border-radius:8px;padding:4px 12px;cursor:pointer}
+.csides{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.cside{background:#080e15;border:2px solid #1f3a50;border-radius:16px;padding:16px;min-width:0}
+.cside h2{color:var(--cyan);font-size:24px;font-style:italic;text-align:center;margin-bottom:12px}
+.offer{min-height:120px;max-height:300px;overflow:auto;background:#05090e;border:2px dashed #25384a;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.orow{display:flex;align-items:center;gap:8px;border:2px solid var(--c);border-radius:12px;padding:4px 8px 4px 4px;background:#0a1118}
+.orow img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#1a1d23;flex:none}
+.orow .on{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.15}
+.orow .ov{font-size:12px;font-weight:800;color:#c3d8e6;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:5px;font-size:13px}
+.qty button{width:24px;height:24px;border-radius:8px;border:2px solid #34455a;background:#111a24;color:var(--text);font:inherit;font-weight:900;cursor:pointer;line-height:1}
+.qty button:hover{border-color:var(--cyan)}
+.totals{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-weight:800}
+.totals .tu{display:flex;align-items:center;gap:6px;color:#e6d6ff}
+.totals img{width:20px;height:20px;object-fit:contain}
+.search.small{display:block;margin-bottom:10px}
+.search.small input{padding:10px 0;font-size:14px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:360px;overflow:auto;padding:4px}
+.mini{font:inherit;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;border:2px solid var(--c);background:#0a1118;transition:.12s}
+.mini:hover{background:#111c27;transform:translateY(-2px)}
+.mini img{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#1a1d23}
+.mini span{font-size:10.5px;font-weight:800;text-align:center;line-height:1.15}
+.mini em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700}
+.mini.shiny,.orow.shiny{border-color:transparent;background:linear-gradient(#0a1118,#0a1118) padding-box,linear-gradient(120deg,#ff3b3b,#ffb02e,#f5ff3b,#3bff7a,#3bd1ff,#8a5bff,#ff3bd4) border-box}
+@media(max-width:820px){.csides{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:560px){h1{font-size:32px}.grid{grid-template-columns:repeat(2,1fr);gap:14px}.imgbox{width:68px;height:68px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="panel nav" id="nav">
+    <button data-page="list" class="on">Value List</button>
+    <button data-page="votes">Votes</button>
+    <button data-page="calculator">Value Calculator</button>
+  </nav>
+
+  <section class="panel page on" id="page-list">
+    <h1>Value List</h1>
+    <div class="tools">
+      <label class="search"><div>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search units and items..." autocomplete="off">
+      </div></label>
+      <select id="sort" aria-label="Sort">
+        <option value="price-desc">Price: High to Low</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="demand-desc">Demand: High to Low</option>
+        <option value="rarity-desc">Rarity: Highest First</option>
+        <option value="name-asc">Name: A to Z</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel page" id="page-votes">
+    <h1>Votes</h1>
+    <p class="note">Note: Votes are drawn every 2 weeks. Voting stays open for 1 week and ends in exactly 7 days. The second the votes are final, values change automatically.</p>
+    <p class="note">Votes: 48% to 52% is a tie, 47% or lower is a drop and 53% or higher is a raise. Stable votes are not counted, only raise and drop.</p>
+    <div class="tools">
+      <label class="search"><div>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="vq" type="search" placeholder="Search units and items..." autocomplete="off">
+      </div></label>
+    </div>
+    <div class="grid" id="vgrid"></div>
+  </section>
+  <section class="panel page" id="page-calculator">
+    <h1>Value Calculator</h1>
+    <div class="verdict" id="verdict"></div>
+    <div class="csides" id="csides"></div>
+  </section>
+</div>
+
+<aside class="side" id="side">
+  <button class="side-tab" id="sideTab" aria-expanded="false">Value Changes</button>
+  <div class="side-in"><h2>Value Changes</h2><div id="changes"></div></div>
+</aside>
+<script>
+/* 1 UTTV = 100 value, 1 Upgraded Raid Key = 1 value */
+const UTTV = 100;
+const UTTV_IMG = "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029463/uttv.webp";
+
+/* ---------- RARITIES: add or recolor here. Order = low to high. ---------- */
+const RARITIES = {
+  common:    "#ffffff",
+  uncommon:  "#7bd83a",
+  rare:      "#5cc8ff",
+  epic:      "#a24bff",
+  legendary: "#ffc21a",
+  mythic:    "#ff2b3d",
+  secret:    "#5b46e0",
+  limited:   "#ff8a1f",
+  shiny:     "#c8a2ff",   /* outline is an animated rainbow */
+  item:      "#9aa7b4"
+};
+
+/* ---------- DATA: { name, price, demand, imageUrl } -- put your own values in ---------- */
+
+const data = {
+  epic: [
+    { name: "Shield Camera", price: 0, demand: 0, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789543778/shieldguy.webp" },
+    { name: "Golden Scientist TV", price: 30, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028657/golden_scientist.webp" },
+    { name: "Scientist TV", price: 8, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029958/scientist_tv.webp" },
+    { name: "Carrot Farmer Camera", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/carrot_camera_guy.png" },
+    { name: "Toxic Camera", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789474024/toxic_camera_guy.png" },
+    { name: "Captain Camera", price: 1, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/captain_camera.png" }
+  ],
+  legendary: [
+    { name: "Speaker Mortar", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115444/mortar.png" },
+    { name: "Samurai Speaker", price: 0.35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Samurai Speaker (gourd)", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Hero Speaker", price: 13, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029956/hero.webp" },
+    { name: "Golden Disabler Camera", price: 20, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028652/golden_disabler.webp" },
+    { name: "Golden Crusher Camera", price: 7, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028643/golden_crusher.webp" },
+    { name: "Golden Buzzsaw Camera", price: 6, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028639/golden_saw.webp" },
+    { name: "Golden Mace Camera", price: 5, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028632/golden_mace.webp" },
+    { name: "Crusher Camera", price: 4, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115437/crusher.png" },
+    { name: "Commander Camera", price: 6, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115436/commander.png" },
+    { name: "Mace Camera", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115443/mace.png" },
+    { name: "Golden Camera Toilet", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Golden_toilet_camera_guy.png" }
+  ],
+  mythic: [
+    { name: "Diamond Camera Toilet", price: 135, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027871/diamond_toilet.webp" },
+    { name: "Upgraded Titan TV (UTTV)", price: 100, demand: 8, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029463/uttv.webp" },
+    { name: "Dave", price: 40, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029968/dave.webp" },
+    { name: "Golden Hero Speaker (revived)", price: 70, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028665/golden_hero.webp" },
+    { name: "Astro Titan Camera", price: 18, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029460/astro.webp" },
+    { name: "Large Red Laser Camera", price: 35, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029964/large_laser.webp" },
+    { name: "Overcharged Titan Speaker", price: 22.5, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029461/huts.webp" },
+    { name: "Golden Engineer Camera", price: 35, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028660/golden_engineer.webp" },
+    { name: "Infected Titan Speaker", price: 45, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481761/infected.png" },
+    { name: "Toxic Titan Camera", price: 18, demand: 6, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029904/tutc.webp" },
+    { name: "Hero Speaker (revived)", price: 15, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115442/Hero_Revive.png" },
+    { name: "Glitch Camera", price: 7, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Glitched_camera_guy.png" },
+    { name: "Bunny Racer Camera", price: 90, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027857/bunnyracer.webp" },
+    { name: "Bunny Racer Camera MK.2", price: 112.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027864/bunnyracermk.2.webp" },
+    { name: "Overcharged Titan Speaker (knife)", price: 205, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028277/overcharged_speaker_guy_Knife.webp" },
+    { name: "Chainsaw Titan Camera", price: 70, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028268/chainsaw_utc.webp" },
+    { name: "Samurai Camera", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/samurai_camera_guy.png" },
+    { name: "Samurai TV", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Overcharged Mech Camera", price: 60, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/overcharged_mech.webp" },
+    { name: "CH4D Camera", price: 405, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115434/Ch4D.png" },
+    { name: "Titan Samurai (lower)", price: 35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028286/samurai_titan_lower.webp" },
+    { name: "Titan Samurai (upper)", price: 60, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028300/samurai_titan_upper.webp" },
+    { name: "Titan Samurai (head)", price: 30, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028282/samurai_titan_head.webp" },
+    { name: "Dark Projector", price: 55, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/dark_projector.webp" },
+    { name: "Dark Projector (rental)", price: 70, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/dark_projector.webp" },
+    { name: "Enhanced Samurai TV", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Enhanced Samurai Camera", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/samurai_camera_guy_Enhanced.png" },
+    { name: "Upgraded Titan Camera", price: 12, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029900/utc.webp" },
+    { name: "Upgraded Titan Speaker", price: 12, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029902/uts.webp" },
+    { name: "Saw Titan Camera", price: 14, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029898/saw_utc.webp" },
+    { name: "Speaker Woman (katana)", price: 11, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481447/katana.png" },
+    { name: "Camera Woman 3.0", price: 5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/Camera_women_3.0.png" },
+    { name: "TV Woman (infernal)", price: 10, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115443/infernal.png" },
+    { name: "Red Laser Camera", price: 8, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029961/laser.webp" },
+    { name: "Engineer Camera", price: 12.5, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029955/engineer.webp" },
+    { name: "Titan Cinema", price: 9, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029897/cinema.webp" },
+    { name: "Frankengineer (shocked)", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115439/frankengineer.png" },
+    { name: "Frankengineer", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115439/frankengineer.png" },
+    { name: "Chief Scientist Camera (command)", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473451/chief_camera.webp" },
+    { name: "Titan TV", price: 4, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115453/Titan_Tv.png" },
+    { name: "Titan Speaker", price: 4, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115453/Titan_speaker.png" },
+    { name: "Titan Camera", price: 4, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115500/Titan_Camera.png" },
+    { name: "Pirate Speaker Woman (cannon)", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115446/Pirate.png" },
+    { name: "Prototype Camera Toilet", price: 6, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483974/prototyle.png" }
+  ],
+  secret: [
+    { name: "Zombie Titan TV", price: 450, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025840/Zombie_Titan_Tv_man.webp" },
+    { name: "Zombie Titan TV (enraged)", price: 360, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025844/Zombie_Titan_Tv_man_Enraged.webp" },
+    { name: "Titan Samurai (final)", price: 360, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025806/Samurai_Final.webp" },
+    { name: "Slotman", price: 2790, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025732/Slotman.webp" },
+    { name: "Slotman (highroller)", price: 3870, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025726/Slotman_highRoller.webp" },
+    { name: "Energy TV Woman (scythe)", price: 990, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025688/Scythe_Energy_Tv_Women.webp" },
+    { name: "Enhanced Energy TV", price: 900, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
+    { name: "Energy TV", price: 810, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
+    { name: "Titan Drill", price: 405, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Drill_man" },
+    { name: "Bomb Woman", price: 1710, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025489/Bombwomen.webp" },
+    { name: "Bomb Woman (nuclear)", price: 1890, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025566/bomb_women_Nuclear.webp" },
+    { name: "Clock Woman", price: 540, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025412/Clock_Women.webp" },
+    { name: "Clock Woman (future)", price: 1710, demand: 7, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Clock_Women_future" }
+  ],
+  limited: [
+    { name: "Titan Grill (full gas)", price: 5220, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025657/Titan_Grill_man_Full_Gas.webp" },
+    { name: "Titan Grill", price: 5670, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025615/Titan_Grill_man.webp" },
+    { name: "Grillmaster TV", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789554920/Grill_Tv.webp" },
+    { name: "Grillmaster TV (chef)", price: 20, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/Chief.webp" },
+    { name: "Witch TV Woman", price: 9, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115459/Witch.png" },
+    { name: "Witch TV Woman (broom)", price: 10, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115459/Witch.png" },
+    { name: "Shackled Speaker (No Escape)", price: 10, demand: 2, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1789572222/Shackled_Speakerman_No_Escape.png" },
+    { name: "Shackled Speaker", price: 7, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1789572551/Shackled_Speakerman.png" },
+    { name: "Wave Ninja Camera", price: 9, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473453/surfer.webp" },
+    { name: "Wave Ninja Camera (ripples)", price: 10, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473453/surfer.webp" },
+    { name: "Beach Speaker", price: 5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/beach_speaker_guy.png" },
+    { name: "Moyai", price: 180, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/moyai.webp" },
+    { name: "Tub Engineer Camera", price: 2.5, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115432/atomic.png" },
+    { name: "Neko (fallen)", price: 1260, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027722/Neko_Tv_Fallen.webp" },
+    { name: "Neko TV", price: 135, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027734/Nekotv.webp" },
+    { name: "Titan Sandcastle (Fortified)", price: 90, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028264/sandcastle_fortified.webp" },
+    { name: "Titan Sandcastle", price: 75, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028258/sandcastle.webp" },
+    { name: "Tub Engineer Camera (atomic)", price: 7.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115432/atomic.png" },
+    { name: "Radiant Singularity", price: 225, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/Radiant.webp" },
+    { name: "Dark Singularity", price: 12.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115437/dark_singularity.png" }
+  ],
+  /* shiny units use their own image links */
+  shiny: [
+    { name: "Shiny Samurai Camera", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/samurai_camera_guy.png" },
+    { name: "Shiny Samurai TV", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Shiny Samurai Speaker", price: 0.35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Shiny Samurai Speaker (gourd)", price: 0.5, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Shiny Enhanced Samurai TV", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Shiny Enhanced Samurai Camera", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115449/samurai_camera_guy_Enhanced.png" },
+    { name: "Shiny CH4D Camera", price: 720, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115434/Ch4D.png" },
+    { name: "Shiny Titan Drill", price: 540, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Drill_man" },
+    { name: "Shiny Overclocked Signed Construction Camera", price: 157.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789499992/Construction_Camera.webp" },
+    { name: "Shiny Overcharged Mech Camera", price: 180, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/overcharged_mech.webp" },
+    { name: "Shiny Bunny Racer Camera MK.2", price: 225, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027864/bunnyracermk.2.webp" },
+    { name: "Shiny Overcharged Titan Speaker (knife)", price: 540, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028277/overcharged_speaker_guy_Knife.webp" },
+    { name: "Shiny Chainsaw Titan Camera", price: 180, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028268/chainsaw_utc.webp" },
+    { name: "Shiny Titan Samurai (lower)", price: 40, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028286/samurai_titan_lower.webp" },
+    { name: "Shiny Titan Samurai (upper)", price: 90, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028300/samurai_titan_upper.webp" },
+    { name: "Shiny Titan Samurai (head)", price: 30, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028282/samurai_titan_head.webp" },
+    { name: "Shiny Dark Projector", price: 270, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/dark_projector.webp" },
+    { name: "Shiny Dark Projector (rental)", price: 315, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/dark_projector.webp" },
+    { name: "Shiny Titan Samurai (final)", price: 630, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025806/Samurai_Final.webp" },
+    { name: "Shiny Clock Woman (future)", price: 3600, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Clock_Women_future" },
+    { name: "Shiny Slotman", price: 2610, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025732/Slotman.webp" },
+    { name: "Shiny Slotman (highroller)", price: 8550, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025726/Slotman_highRoller.webp" },
+    { name: "Shiny Bomb Woman", price: 1710, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025489/Bombwomen.webp" },
+    { name: "Shiny Bomb Woman (nuclear)", price: 4950, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025566/bomb_women_Nuclear.webp" },
+    { name: "Shiny Energy TV Woman (scythe)", price: 1890, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025688/Scythe_Energy_Tv_Women.webp" },
+    { name: "Shiny Zombie Titan TV", price: 720, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025840/Zombie_Titan_Tv_man.webp" },
+    { name: "Shiny Zombie Titan TV (enraged)", price: 1350, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025844/Zombie_Titan_Tv_man_Enraged.webp" },
+    { name: "Shiny Titan Grill", price: 6300, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025615/Titan_Grill_man.webp" },
+    { name: "Shiny Titan Grill (full gas)", price: 18900, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025657/Titan_Grill_man_Full_Gas.webp" },
+    { name: "Shiny Enhanced Energy TV", price: 1755, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
+    { name: "Shiny Energy TV", price: 945, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
+    { name: "Shiny Clock Woman", price: 630, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025412/Clock_Women.webp" },
+    { name: "Shiny Dark Singularity", price: 30, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115437/dark_singularity.png" },
+    { name: "Shiny Radiant Singularity", price: 900, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/Radiant.webp" },
+    { name: "Shiny Golden Scientist TV", price: 270, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028657/golden_scientist.webp" },
+    { name: "Shiny Upgraded Titan TV", price: 180, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029463/uttv.webp" },
+    { name: "Shiny Dave", price: 90, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029968/dave.webp" },
+    { name: "Shiny Golden Hero Speaker (revived)", price: 225, demand: 6, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028665/golden_hero.webp" },
+    { name: "Shiny Titan Sandcastle (fortified)", price: 315, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028264/sandcastle_fortified.webp" },
+    { name: "Shiny Astro Titan Camera", price: 40, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029460/astro.webp" },
+    { name: "Shiny Overcharged Titan Speaker", price: 45, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029461/huts.webp" },
+    { name: "Shiny Infected Titan Speaker", price: 135, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481761/infected.png" },
+    { name: "Shiny Golden Engineer Camera", price: 135, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028660/golden_engineer.webp" },
+    { name: "Shiny Golden Crusher Camera", price: 55, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028643/golden_crusher.webp" },
+    { name: "Shiny Golden Mace Camera", price: 25, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028632/golden_mace.webp" },
+    { name: "Shiny Toxic Titan Camera", price: 35, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029904/tutc.webp" },
+    { name: "Shiny Glitch Camera", price: 16, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Glitched_camera_guy.png" },
+    { name: "Shiny Upgraded Titan Camera", price: 30, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029900/utc.webp" },
+    { name: "Shiny Upgraded Titan Speaker", price: 30, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029902/uts.webp" },
+    { name: "Shiny Titan Cinema", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029897/cinema.webp" },
+    { name: "Shiny Carrot Farmer Camera", price: 5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/carrot_camera_guy.png" },
+    { name: "Shiny Bunny Racer Camera", price: 90, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027857/bunnyracer.webp" },
+    { name: "Shiny Prototype Camera Toilet", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484053/Prototype.png" },
+    { name: "Shiny Diamond Camera Toilet", price: 270, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027871/diamond_toilet.webp" },
+    { name: "Shiny Moyai", price: 1800, demand: 6, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/moyai.webp" },
+    { name: "Shiny Neko TV (fallen)", price: 3150, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027722/Neko_Tv_Fallen.webp" },
+    { name: "Shiny Neko TV", price: 360, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027734/Nekotv.webp" },
+    { name: "Shiny Titan Sandcastle", price: 90, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028258/sandcastle.webp" },
+    { name: "Shiny Titan TV", price: 20, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115453/Titan_Tv.png" },
+    { name: "Shiny Titan Speaker", price: 20, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115453/Titan_speaker.png" },
+    { name: "Shiny Titan Camera", price: 20, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115500/Titan_Camera.png" },
+    { name: "Shiny Beach Speaker", price: 12.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/beach_speaker_guy.png" },
+    { name: "Shiny Grillmaster TV", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115442/Grill_Tv.png" },
+    { name: "Shiny Grillmaster TV (chef)", price: 40, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/Chief.webp" },
+    { name: "Shiny Scientist TV", price: 8, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029958/scientist_tv.webp" },
+    { name: "Shiny Pirate Speaker Woman (cannon)", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115446/Pirate.png" },
+    { name: "Shiny Frankengineer", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473451/frankengineer.webp" },
+    { name: "Shiny Frankengineer (shocked)", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115439/frankengineer.png" },
+    { name: "Shiny Tub Engineer Camera (atomic)", price: 10, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115432/atomic.png" },
+    { name: "Shiny Engineer Camera", price: 12.5, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029955/engineer.webp" },
+    { name: "Shiny Red Laser Camera", price: 10, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029961/laser.webp" },
+    { name: "Shiny Dark Speaker 2.0 (spear)", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484052/dark_speaker_spear.png" },
+    { name: "Shiny Dark Speaker 2.0", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484052/dark_speaker_spear.png" },
+    { name: "Shiny Camera Woman 3.0", price: 20, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/Camera_women_3.0.png" },
+    { name: "Shiny Speaker Woman (katana)", price: 30, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481447/katana.png" },
+    { name: "Shiny TV Woman (infernal)", price: 25, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115443/infernal.png" },
+    { name: "Shiny Saw Titan Camera", price: 20, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029898/saw_utc.webp" },
+    { name: "Shiny Hero Speaker (revived)", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115442/Hero_Revive.png" },
+    { name: "Shiny Hero Speaker", price: 13, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029956/hero.webp" },
+    { name: "Shiny Golden Buzzsaw Camera", price: 35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028639/golden_saw.webp" },
+    { name: "Shiny Golden Disabler Camera", price: 270, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789028652/golden_disabler.webp" },
+    { name: "Shiny Large Red Laser Camera", price: 45, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029964/large_laser.webp" },
+    { name: "Shiny Speaker Mortar", price: 4, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115444/mortar.png" },
+    { name: "Shiny Chief Scientist Camera (command)", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473451/chief_camera.webp" },
+    { name: "Shiny Commander Camera", price: 20, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115436/commander.png" },
+    { name: "Shiny Captain Camera", price: 5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/captain_camera.png" },
+    { name: "Shiny Witch Tv", price: 19, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1791948499/Witch_Tv.png" },
+    { name: "Shiny Witch Tv Broom", price: 20, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1791948490/Witch_Tv_Evo.png" }
+  ],
+  item: [
+    { name: "Zombie Pass", price: 50, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1789616583/Zombie_Pass.png" },
+    { name: "Summer Pass", price: 55, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1789616575/Summer_Pass.png" },
+    { name: "Summer Key", price: 2.5, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1789616179/Summer_Key.png" },
+    { name: "Eggshell", price: 1, demand: 2, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/f_auto,q_auto/Egg_Shell" },
+    { name: "Parasite", price: 55, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/f_auto,q_auto/Parasite" },
+    { name: "Supply Override Chip", price: 4, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115436/Chip.webp" },
+    { name: "Torii Gate", price: 8, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483460/Toriigate.webp" },
+    { name: "Supply Crate BluePrint", price: 12.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789555294/blueprint.png" },
+    { name: "Detonator", price: 75, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789030006/Detonator.webp" },
+    { name: "Fortune Wheel", price: 945, demand: 2, imageUrl: "https://i.postimg.cc/XqRtCpRC/Snimka-zaslona-2026-05-29-135034.png" },
+    { name: "Samurai Pass", price: 45, demand: 4, imageUrl: "https://i.postimg.cc/wBct4rgs/image-99.webp" },
+    { name: "Neko Dance", price: 90, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480684/nekodance.webp" },
+    { name: "Black Market VIP Token", price: 35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480969/blackvip.webp" },
+    { name: "Energy Blade", price: 85, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115439/Energy_Blade.webp" },
+    { name: "Doom Blade", price: 1080, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789030010/Doomblade.webp" },
+    { name: "Chainsaw Arm", price: 3, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115435/Chainsaw_arm.webp" },
+    { name: "Crimson Dagger", price: 25, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115437/crimson_dagger.png" },
+    { name: "Overcharged Axe", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115446/Overcharged_axe.webp" },
+    { name: "Metal Crest", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115442/helmet.webp" },
+    { name: "Cobalt Katana", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/Samurai_sword.webp" },
+    { name: "Gourd", price: 0.25, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115441/Gourd.webp" },
+    { name: "Titanium Frame", price: 10, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115453/Titanium_frame.webp" },
+    { name: "Glitch Core", price: 15, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789112234/Glitched_Core.png" },
+    { name: "Chain Link", price: 0.75, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115434/chain_link.png" },
+    { name: "Gas Can", price: 0.2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Gas_can.webp" },
+    { name: "Samurai Plating", price: 0.01, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789499992/Samurai_Plating.webp" },
+    { name: "Black Market Key", price: 1.5, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/black_market_key.webp" },
+    { name: "Chainsword", price: 4, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115435/Chainsword.webp" },
+    { name: "Gambler Dance Emote", price: 50, demand: 1, imageUrl: "https://i.ibb.co/vFzSj2N/Skrinsot-05-01-2026-173655.png" },
+    { name: "Surfer Emote", price: 10, demand: 1, imageUrl: "https://i.ibb.co/JWGTRxH4/Skrinsot-11-01-2026-192339.png" },
+    { name: "Ice Cream Cart Emote", price: 2, demand: 1, imageUrl: "https://i.ibb.co/BK6JwCFk/Skrinsot-11-01-2026-195042.png" },
+    { name: "Coconut Launch Emote", price: 35, demand: 1, imageUrl: "https://i.ibb.co/rRxwT2vB/Skrinsot-11-01-2026-192312.png" },
+    { name: "Overcharged Blaster", price: 10, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115446/Overcharged_blaster.webp" },
+    { name: "Hextech Arm", price: 3, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115443/Hextecharm.webp" },
+    { name: "The Honored One Emote", price: 15, demand: 1, imageUrl: "https://i.ibb.co/h1Z9YxVS/Skrinsot-05-01-2026-173615.png" },
+    { name: "x2 Coins Token", price: 30, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480969/coins.webp" },
+    { name: "Ultra Lucky Token", price: 30, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480970/ultra.webp" },
+    { name: "VIP Token", price: 20, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480970/vip.webp" },
+    { name: "x2 Speed Token", price: 25, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480968/2x.webp" },
+    { name: "Lucky Token", price: 15, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481108/lucky.webp" },
+    { name: "Shell Trophy", price: 35, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483458/shelltrophe.webp" },
+    { name: "Hot Coal", price: 70, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115435/Charcoal.webp" },
+    { name: "Haunted Branch", price: 12, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483452/branch.webp" },
+    { name: "Take The L Emote", price: 12.5, demand: 1, imageUrl: "https://i.ibb.co/XkSWPKJ3/Skrinsot-05-01-2026-173636.png" },
+    { name: "+300 Storage Token", price: 15, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481111/300.webp" },
+    { name: "Hammer", price: 9, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115454/Titan_s_hammer.webp" },
+    { name: "Katana", price: 10, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789481612/katana_Item.webp" },
+    { name: "Champion Trophy", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115457/Trophy.webp" },
+    { name: "Photon Grenade", price: 7, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115446/Photon_Grenade.webp" },
+    { name: "Upgraded Blaster", price: 9, demand: 6, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115454/Titan_s_blaster.webp" },
+    { name: "Glitch Mainframe", price: 3, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Glitched_Frame.webp" },
+    { name: "Toxic Barrel", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115455/toxic_barrel.webp" },
+    { name: "Titan's Speaker", price: 8, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115454/Titan_s_speaker.webp" },
+    { name: "Cannon", price: 0.33, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/cannon.webp" },
+    { name: "Charged Screw", price: 0.33, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115435/Charged_screw.webp" },
+    { name: "Blood Bag", price: 0.25, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/Bloodbag.webp" },
+    { name: "Zombie Tooth", price: 0.01, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789499992/Zombie_Tooth.webp" },
+    { name: "Chef's Hat", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789480681/hat.webp" },
+    { name: "Atomic Bomb", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115432/Atomic_Bomb.png" },
+    { name: "Magical Broom", price: 2, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115433/broom.png" },
+    { name: "Surfboard", price: 3, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115451/surfboard.png" },
+    { name: "Chains", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115434/Chain.webp" },
+    { name: "Disabler Gun", price: 0.25, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115437/Disablers_gun.webp" },
+    { name: "Orbital Drone", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115445/orbital_laser.webp" },
+    { name: "Upgraded Raid Key", price: 1, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115457/Upgraded_raid_key.png" },
+    { name: "Gold Bar", price: 1.5, demand: 6, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115440/Gold_bar.png" },
+    { name: "Mace", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483707/Mace_ITem.webp" },
+    { name: "Titan's Core", price: 4, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115452/Titan_core.webp" },
+    { name: "Plunger Potion", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115447/Plunger_potion.png" },
+    { name: "Shiny Potion", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115450/shiny_potion.webp" },
+    { name: "Reinforced Plating", price: 0.5, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115448/Reinforced_metal_plates.webp" },
+    { name: "Raid Key", price: 0.5, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483456/Raidkey.webp" },
+    { name: "Weapon Key", price: 0.75, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115458/Weapons_keys.webp" },
+    { name: "Metal Plating", price: 0.1, demand: 8, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483455/metal.webp" },
+    { name: "Charged Battery", price: 0.05, demand: 8, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483451/battery.png" },
+    { name: "Fuel Cell", price: 0.03, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789499992/Fuel_Cell.webp" },
+    { name: "Screw", price: 0.15, demand: 8, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789483457/screw.png" },
+    { name: "Red Flag", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115448/red_flag.png" },
+    { name: "Zombie Key", price: 0.35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115459/Zombie_key.webp" },
+    { name: "Crate Luck Potion", price: 45, demand: 1, imageUrl: "https://i.postimg.cc/zGJ2fn8f/adfas.webp" }
+  ]
+};
+
+/* ---------- build the list ---------- */
+const rank = Object.keys(RARITIES);
+const all = [];
+for (const r in data) data[r].forEach(({ name, price, demand, imageUrl }) => {
+  all.push({ name, price, demand, rarity: r, imageUrl: imageUrl || "" });
+});
+
+const grid = document.getElementById("grid");
+const q = document.getElementById("q");
+const sortEl = document.getElementById("sort");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const list = all.filter(u => !term || u.name.toLowerCase().includes(term) || u.rarity.includes(term));
+  const s = sortEl.value;
+  list.sort((a, b) =>
+    s === "price-desc" ? b.price - a.price :
+    s === "price-asc" ? a.price - b.price :
+    s === "demand-desc" ? b.demand - a.demand :
+    s === "rarity-desc" ? rank.indexOf(b.rarity) - rank.indexOf(a.rarity) :
+    a.name.localeCompare(b.name));
+  grid.innerHTML = list.length ? list.map(u => `
+    <div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
+      <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
+      <div class="name">${esc(u.name)}</div>
+      <div class="pill rar">${cap(u.rarity)}</div>
+      <div class="pill">Value: ${u.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      <div class="pill uttv"><img src="${UTTV_IMG}" alt="">UTTVs: ${(u.price / UTTV).toFixed(2)}</div>
+      <div class="pill dem">Demand: ${Number(u.demand).toFixed(1)} /10</div>
+      <button class="vote" data-go="votes">Vote for Value Change</button>
+    </div></div></div>`).join("") : `<p class="empty">Nothing matches that search.</p>`;
+}
+q.addEventListener("input", render);
+sortEl.addEventListener("change", render);
+
+/* ---------- pages ---------- */
+function show(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "page-" + page));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.page === page));
+  scrollTo({ top: 0 });
+}
+document.getElementById("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.page); });
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".vote");
+  if (!b) return;
+  vq.value = b.closest(".card").dataset.name;   /* jump to that unit on the Votes page */
+  renderVotes();
+  show("votes");
+});
+
+render();
+
+/* ---------- VOTES ----------
+   VOTE_COUNTS = the totals everyone has cast, e.g. "Slotman": { raise: 120, stable: 30, drop: 80 }
+   A player's own pick is saved in their browser and added on top of these totals.
+   CHANGES = what the side panel shows after a round ends, e.g. { name: "Slotman", from: 100, to: 145 } */
+const VOTE_COUNTS = {};
+const CHANGES = [];
+
+/* how much a unit moves when the vote is decided (strong = 70%+ of raise/drop votes) */
+function moveAmount(value, strong) {
+  if (value > 500) return strong ? UTTV : UTTV / 2;   /* above 500: 0.5 UTTV, or 1 UTTV on a 70%+ vote */
+  return value * 0.1;                                  /* 500 and under: 10% of the unit's value */
+}
+
+let mine = {};
+try { mine = JSON.parse(localStorage.getItem("tftd-votes") || "{}"); } catch (e) {}
+const vgrid = document.getElementById("vgrid");
+const vq = document.getElementById("vq");
+const fmt = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+function tally(name) {
+  const t = Object.assign({ raise: 0, stable: 0, drop: 0 }, VOTE_COUNTS[name]);
+  if (mine[name]) t[mine[name]]++;
+  return t;
+}
+function outcome(u) {
+  const t = tally(u.name), n = t.raise + t.drop;
+  if (!n) return { pct: null, label: "No raise or drop votes yet", cls: "", extra: "" };
+  const r = Math.round(t.raise / n * 100), d = 100 - r;
+  if (r >= 48 && r <= 52) return { pct: r, label: "Tie: no change", cls: "", extra: "" };
+  const up = r >= 53, share = up ? r : d, amt = moveAmount(u.price, share >= 70);
+  const to = up ? u.price + amt : Math.max(0, u.price - amt);
+  return { pct: r, label: (up ? "Raise" : "Drop") + " at " + share + "%", cls: up ? "raise" : "drop",
+           extra: ": " + fmt(u.price) + " to " + fmt(to) };
+}
+
+function renderVotes() {
+  const term = vq.value.trim().toLowerCase();
+  const list = all.filter(u => !term || u.name.toLowerCase().includes(term) || u.rarity.includes(term));
+  vgrid.innerHTML = list.length ? list.map(u => {
+    const o = outcome(u), t = tally(u.name), n = t.raise + t.drop, pick = mine[u.name];
+    const btn = (k, txt) => `<button class="vb ${k}${pick === k ? " sel" : ""}" data-v="${k}">${txt}</button>`;
+    return `<div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
+      <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
+      <div class="name">${esc(u.name)}</div>
+      <div class="pill">Value: ${fmt(u.price)}</div>
+      <div class="vbar${n ? "" : " none"}"><i style="width:${o.pct === null ? 0 : o.pct}%"></i></div>
+      <div class="vtxt"><span class="r">Raise ${o.pct === null ? 0 : o.pct}%</span><span class="d">Drop ${o.pct === null ? 0 : 100 - o.pct}%</span></div>
+      <div class="res ${o.cls}">${o.label}${o.extra}</div>
+      <div class="vbtns">${btn("raise", "Vote Raise")}${btn("stable", "Vote Stable")}${btn("drop", "Vote Drop")}</div>
+    </div></div></div>`;
+  }).join("") : `<p class="empty">Nothing matches that search.</p>`;
+}
+vq.addEventListener("input", renderVotes);
+vgrid.addEventListener("click", e => {
+  const b = e.target.closest(".vb");
+  if (!b) return;
+  const name = b.closest(".card").dataset.name;
+  if (mine[name] === b.dataset.v) delete mine[name]; else mine[name] = b.dataset.v;   /* click again to undo */
+  try { localStorage.setItem("tftd-votes", JSON.stringify(mine)); } catch (err) {}
+  renderVotes();
+});
+
+/* ---------- side panel ---------- */
+const side = document.getElementById("side"), sideTab = document.getElementById("sideTab");
+sideTab.addEventListener("click", () => {
+  const open = side.classList.toggle("open");
+  sideTab.setAttribute("aria-expanded", open);
+});
+document.getElementById("changes").innerHTML = CHANGES.length ? CHANGES.map(c =>
+  `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
+  : `<p class="none-yet">No value changes yet. New changes show up here the second a vote round ends.</p>`;
+
+renderVotes();
+
+/* ---------- VALUE CALCULATOR ---------- */
+const FAIR = 0.05;   /* offers within 5% of each other count as a fair trade */
+const SIDES = { left: "Your Offer", right: "Their Offer" };
+const calc = { left: {}, right: {} };
+const byName = Object.fromEntries(all.map(u => [u.name, u]));
+const csides = document.getElementById("csides");
+
+csides.innerHTML = Object.keys(SIDES).map(k => `
+  <div class="cside" data-side="${k}">
+    <h2>${SIDES[k]}</h2>
+    <div class="offer" id="offer-${k}"></div>
+    <div class="totals" id="tot-${k}"></div>
+    <label class="search small"><div>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input class="cq" type="search" placeholder="Search units and items..." autocomplete="off">
+    </div></label>
+    <div class="picker" id="pick-${k}"></div>
+  </div>`).join("");
+
+function renderPicker(k) {
+  const term = csides.querySelector(`.cside[data-side="${k}"] .cq`).value.trim().toLowerCase();
+  const list = all.filter(u => !term || u.name.toLowerCase().includes(term) || u.rarity.includes(term));
+  document.getElementById("pick-" + k).innerHTML = list.map(u => `
+    <button class="mini ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}" title="${esc(u.name)}">
+      <img src="${esc(u.imageUrl)}" alt="" loading="lazy"><span>${esc(u.name)}</span><em>${fmt(u.price)}</em>
+    </button>`).join("") || `<p class="none-yet">Nothing matches that search.</p>`;
+}
+
+function renderOffers() {
+  const sum = {};
+  for (const k in SIDES) {
+    const rows = Object.entries(calc[k]);
+    sum[k] = rows.reduce((t, [n, q]) => t + byName[n].price * q, 0);
+    document.getElementById("offer-" + k).innerHTML = rows.length ? rows.map(([n, q]) => {
+      const u = byName[n];
+      return `<div class="orow ${u.rarity}" style="--c:${RARITIES[u.rarity]}" data-name="${esc(n)}">
+        <img src="${esc(u.imageUrl)}" alt=""><span class="on">${esc(n)}</span>
+        <div class="qty"><button data-act="dec" aria-label="Remove one">-</button><b>${q}</b><button data-act="inc" aria-label="Add one">+</button></div>
+        <span class="ov">${fmt(u.price * q)}</span></div>`;
+    }).join("") : `<p class="none-yet">Click a unit below to add it.</p>`;
+    document.getElementById("tot-" + k).innerHTML =
+      `<span>Total: ${fmt(sum[k])}</span><span class="tu"><img src="${UTTV_IMG}" alt="">UTTVs: ${(sum[k] / UTTV).toFixed(2)}</span>`;
+  }
+  const v = document.getElementById("verdict"), l = sum.left, r = sum.right, big = Math.max(l, r), diff = r - l;
+  const clear = `<button id="cclear">Clear</button>`;
+  if (!l && !r) { v.className = "verdict"; v.innerHTML = "Add units to both sides to compare."; return; }
+  const amt = `${fmt(Math.abs(diff))} value (${(Math.abs(diff) / UTTV).toFixed(2)} UTTVs)`;
+  if (Math.abs(diff) / big <= FAIR) { v.className = "verdict fair"; v.innerHTML = "Fair trade" + clear; }
+  else if (diff > 0) { v.className = "verdict win"; v.innerHTML = "You win by " + amt + clear; }
+  else { v.className = "verdict lose"; v.innerHTML = "You lose by " + amt + clear; }
+}
+
+csides.addEventListener("input", e => { if (e.target.classList.contains("cq")) renderPicker(e.target.closest(".cside").dataset.side); });
+csides.addEventListener("click", e => {
+  const box = e.target.closest(".cside");
+  if (!box) return;
+  const side = box.dataset.side, offer = calc[side];
+  const mini = e.target.closest(".mini"), step = e.target.closest(".qty button");
+  if (mini) offer[mini.dataset.name] = (offer[mini.dataset.name] || 0) + 1;
+  else if (step) {
+    const n = step.closest(".orow").dataset.name;
+    offer[n] += step.dataset.act === "inc" ? 1 : -1;
+    if (offer[n] <= 0) delete offer[n];
+  } else return;
+  renderOffers();
+});
+document.getElementById("verdict").addEventListener("click", e => {
+  if (e.target.id === "cclear") { calc.left = {}; calc.right = {}; renderOffers(); }
+});
+renderPicker("left"); renderPicker("right"); renderOffers();
+</script>
+</body>
+</html>

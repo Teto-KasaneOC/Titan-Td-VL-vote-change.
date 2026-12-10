@@ -87,6 +87,20 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 .vbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%}
 .vb{font:inherit;font-weight:800;font-size:10.5px;white-space:nowrap;padding:7px 0;border-radius:8px;border:2px solid var(--b);color:var(--b);background:transparent;cursor:pointer;transition:.12s}
 .vb:hover,.vb.sel{background:var(--b);color:#05070a}
+.vb:disabled{opacity:.35;cursor:not-allowed}
+.vb:disabled:hover{background:transparent;color:var(--b)}
+.vb:disabled.sel:hover{background:var(--b);color:#05070a}
+.vstatus{max-width:780px;margin:18px auto 0;text-align:center;font-weight:800;font-size:16px;padding:12px 18px;border-radius:14px;border:2px solid #25384a;background:#0b141d}
+.vstatus.open{border-color:#3ddc84;color:#3ddc84}
+.vstatus.closed{border-color:#ff4d5e;color:#ff4d5e}
+.vsec.winners h2{color:#ffc21a;text-shadow:0 0 14px rgba(255,194,26,.5)}
+.wrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0b141d;border:2px solid var(--c);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.wrow img{width:52px;height:52px;object-fit:contain;border-radius:10px;background:#1a1d23;flex:none}
+.wrow .wn{flex:1 1 180px;font-weight:800;font-size:15px;min-width:0}
+.wrow .wn small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.wrow .wr{font-weight:800;font-size:14px}
+.wrow .wr.raise{color:#3ddc84}.wrow .wr.drop{color:#ff4d5e}
+.wrow .wv{font-weight:800;font-size:14px;color:#c3d8e6;white-space:nowrap}
 .vb.raise{--b:#3ddc84}.vb.stable{--b:#8fb3cc}.vb.drop{--b:#ff4d5e}
 
 /* side panel */
@@ -207,7 +221,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
   <section class="panel page" id="page-votes">
     <h1>Votes</h1>
-    <p class="note">Note: Votes are drawn every 2 weeks. Voting stays open for 1 week and ends in exactly 7 days. The second the votes are final, values change automatically.</p>
+    <p class="note">Note: Votes are drawn every 2 weeks. Voting stays open for 1 week and ends in exactly 7 days. When voting ends, the winners of the week are shown and voting is turned off for the next week. Values are not changed automatically: the creator updates them manually.</p>
     <p class="note">Votes: 48% to 52% is a tie, 47% or lower is a drop and 53% or higher is a raise. Stable votes are not counted, only raise and drop.</p>
     <div class="tools">
       <label class="search"><div>
@@ -220,7 +234,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
   <section class="panel page" id="page-shinyvotes">
     <h1>Shiny Votes</h1>
-    <p class="note">Note: Votes are drawn every 2 weeks. Voting stays open for 1 week and ends in exactly 7 days. The second the votes are final, values change automatically.</p>
+    <p class="note">Note: Votes are drawn every 2 weeks. Voting stays open for 1 week and ends in exactly 7 days. When voting ends, the winners of the week are shown and voting is turned off for the next week. Values are not changed automatically: the creator updates them manually.</p>
     <p class="note">Votes: 48% to 52% is a tie, 47% or lower is a drop and 53% or higher is a raise. Stable votes are not counted, only raise and drop.</p>
     <div class="tools">
       <label class="search"><div>
@@ -635,8 +649,29 @@ const CHANGES = [
 /* Optional: link to a .json file with the live totals, e.g. "votes.json" in your repo:
    { "Slotman": { "raise": 120, "stable": 30, "drop": 80 } }
    When set, the page reloads it every minute. */
+/* GLOBAL VOTES (Firebase Realtime Database): paste your database URL here, e.g.
+   "https://your-project-default-rtdb.firebaseio.com"  (no slash at the end).
+   Empty = votes stay local to each browser (or use VOTES_URL below). */
+const FIREBASE_URL = "https://console.firebase.google.com/project/global-votes/database/global-votes-default-rtdb/data/~2F";
+const FB = FIREBASE_URL.replace(/\/+$/, "");
+const fbKey = n => n.replace(/[^A-Za-z0-9]+/g, "_");   /* Firebase keys cannot contain . $ # [ ] / */
 const VOTES_URL = "";
 async function loadVotes() {
+  if (FB) {
+    const info = roundInfo();
+    if (!info.started || sending.size) return;
+    try {
+      const res = await fetch(FB + "/votes/r" + info.round + ".json", { cache: "no-store" });
+      if (!res.ok) return;
+      const j = (await res.json()) || {};
+      Object.keys(VOTE_COUNTS).forEach(k => delete VOTE_COUNTS[k]);
+      all.forEach(u => {
+        const v = j[fbKey(u.name)];
+        if (v) VOTE_COUNTS[u.name] = { raise: v.raise || 0, stable: v.stable || 0, drop: v.drop || 0 };
+      });
+    } catch (e) {}
+    return;
+  }
   if (!VOTES_URL) return;
   try {
     const r = await fetch(VOTES_URL + "?t=" + Date.now());
@@ -655,8 +690,33 @@ function moveAmount(value, up) {
   return value * 0.1;
 }
 
-let mine = {};
-try { mine = JSON.parse(localStorage.getItem("tftd-votes") || "{}"); } catch (e) {}
+/* ---------- VOTING ROUNDS ----------
+   Every 14 days: voting is OPEN for 7 days, then CLOSED for 7 days while the winners of the week are shown.
+   Values never change by themselves: you update them by hand in the data above.
+   ROUND_START = the moment the first voting week opens (UTC). Change it to move the schedule. */
+const ROUND_START = "2026-12-10T00:00:00Z";
+const DAY_MS = 86400000, OPEN_DAYS = 7, CYCLE_DAYS = 14;
+function roundInfo(now = Date.now()) {
+  const t = now - Date.parse(ROUND_START);
+  if (t < 0) return { started: false, open: false, round: -1, ms: -t };
+  const c = Math.floor(t / (CYCLE_DAYS * DAY_MS)), into = t - c * CYCLE_DAYS * DAY_MS;
+  return into < OPEN_DAYS * DAY_MS
+    ? { started: true, open: true, round: c, ms: OPEN_DAYS * DAY_MS - into }
+    : { started: true, open: false, round: c, ms: CYCLE_DAYS * DAY_MS - into };
+}
+function timeLeft(ms) {
+  const d = Math.floor(ms / DAY_MS), h = Math.floor(ms % DAY_MS / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  return (d ? d + "d " : "") + h + "h " + m + "m";
+}
+/* a player's own picks are saved per round, so a new round starts with a clean slate */
+let loadedRound = null, mine = {};
+function syncRound() {
+  const r = roundInfo().round;
+  if (r === loadedRound) return;
+  loadedRound = r; mine = {};
+  try { mine = JSON.parse(localStorage.getItem("tftd-votes-r" + r) || "{}"); } catch (e) {}
+}
+syncRound();
 const vgrid = document.getElementById("vgrid");
 const vq = document.getElementById("vq");
 const svgrid = document.getElementById("svgrid");
@@ -665,7 +725,7 @@ const fmt = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 
 
 function tally(name) {
   const t = Object.assign({ raise: 0, stable: 0, drop: 0 }, VOTE_COUNTS[name]);
-  if (mine[name]) t[mine[name]]++;
+  if (!FB && mine[name]) t[mine[name]]++;   /* with global votes the totals already include yours */
   return t;
 }
 function outcome(u) {
@@ -686,7 +746,7 @@ function outcome(u) {
    The ranking is rechecked every minute. */
 const HOT_SLOTS = 5;
 const SECTIONS = [
-  { key: "hot",     title: "This Week's Hot Votes",   sub: "The 5 most voted units right now. Checked again every minute." },
+  { key: "hot",     title: "This Week's Hot Votes",   sub: "The 5 most voted units right now. Checked again every 30 seconds." },
   { key: "basic",   title: "This Week's Basic Votes", sub: "Everything else that has votes." },
   { key: "avoided", title: "Avoided",                 sub: "0 votes." }
 ];
@@ -704,19 +764,44 @@ function refreshPlacement() {
 
 function voteCard(u) {
   const o = outcome(u), t = tally(u.name), n = t.raise + t.drop, pick = mine[u.name];
-  const btn = (k, txt) => `<button class="vb ${k}${pick === k ? " sel" : ""}" data-v="${k}">${txt}</button>`;
+  const vOpen = roundInfo().open;
+  const btn = (k, txt) => `<button class="vb ${k}${pick === k ? " sel" : ""}" data-v="${k}"${vOpen ? "" : " disabled"}>${txt}</button>`;
   return `<div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
     <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
     <div class="name">${esc(u.name)}</div>
     <div class="pill">Value: ${fmt(u.price)}</div>
     <div class="vbar${n ? "" : " none"}"><i style="width:${o.pct === null ? 0 : o.pct}%"></i></div>
     <div class="vtxt"><span class="r">Raise ${o.pct === null ? 0 : o.pct}%</span><span class="d">Drop ${o.pct === null ? 0 : 100 - o.pct}%</span></div>
-    <div class="res ${o.cls}">${o.label}${o.extra}</div>
+    <div class="res ${o.cls}">${o.label}</div>
     <div class="vcount">${n} vote${n === 1 ? "" : "s"}</div>
     <div class="vbtns">${btn("raise", "Vote Raise")}${btn("stable", "Vote Stable")}${btn("drop", "Vote Drop")}</div>
   </div></div></div>`;
 }
 
+function baseStatusHTML() {
+  const i = roundInfo();
+  if (!i.started) return `<div class="vstatus closed">Voting has not started yet. It opens in ${timeLeft(i.ms)}.</div>`;
+  return i.open
+    ? `<div class="vstatus open">Voting is open. It closes in ${timeLeft(i.ms)}.</div>`
+    : `<div class="vstatus closed">Voting is closed this week. Winners of the week are shown below. Voting opens again in ${timeLeft(i.ms)}.</div>`;
+}
+const statusHTML = () => baseStatusHTML() + (voteMsg ? `<div class="vstatus closed">${esc(voteMsg)}</div>` : "");
+function winnersHTML(isShiny) {
+  const rows = all.filter(u => (u.rarity === "shiny") === isShiny)
+    .map(u => ({ u, o: outcome(u), n: act(u.name) }))
+    .filter(x => x.o.cls)
+    .sort((a, b) => b.n - a.n);
+  return `<section class="vsec winners"><h2>Winners of the Week</h2>
+    <p class="vsub">Voting is closed. The creator updates these values manually.</p>` +
+    (rows.length ? rows.map(({ u, o, n }) => `
+      <div class="wrow ${u.rarity}" style="--c:${RARITIES[u.rarity]}">
+        <img src="${esc(u.imageUrl)}" alt="">
+        <div class="wn">${esc(u.name)}<small>${n} vote${n === 1 ? "" : "s"}</small></div>
+        <span class="wr ${o.cls}">${o.label}</span>
+        <span class="wv">Suggested${o.extra}</span>
+      </div>`).join("") : `<p class="none-yet">No unit won this week (everything tied or got no votes).</p>`) +
+    `</section>`;
+}
 function renderVoteSet(gridEl, qEl, isShiny) {
   const term = qEl.value.trim().toLowerCase();
   const list = all.filter(u => (u.rarity === "shiny") === isShiny && (!term || u.name.toLowerCase().includes(term) || u.rarity.includes(term)));
@@ -727,7 +812,9 @@ function renderVoteSet(gridEl, qEl, isShiny) {
     return `<section class="vsec ${sec.key}"><h2>${sec.title}</h2><p class="vsub">${sec.sub}</p>` +
       (items.length ? `<div class="grid">${items.map(voteCard).join("")}</div>` : `<p class="none-yet">No units here yet.</p>`) + `</section>`;
   }).join("");
-  gridEl.innerHTML = html || `<p class="empty">Nothing matches that search.</p>`;
+  const info = roundInfo();
+  gridEl.innerHTML = statusHTML() + (info.started && !info.open ? winnersHTML(isShiny) : "") +
+    (html || `<p class="empty">Nothing matches that search.</p>`);
 }
 function renderVotes() {
   renderVoteSet(vgrid, vq, false);
@@ -735,12 +822,47 @@ function renderVotes() {
 }
 vq.addEventListener("input", renderVotes);
 svq.addEventListener("input", renderVotes);
-function onVoteClick(e) {
+const sending = new Set();
+let voteMsg = "";
+function flash(m) {
+  voteMsg = m; renderVotes();
+  setTimeout(() => { voteMsg = ""; renderVotes(); }, 5000);
+}
+function adjust(name, from, to) {   /* instant on-screen update before the server answers */
+  const t = VOTE_COUNTS[name] = Object.assign({ raise: 0, stable: 0, drop: 0 }, VOTE_COUNTS[name]);
+  if (from) t[from] = Math.max(0, t[from] - 1);
+  if (to) t[to]++;
+}
+async function sendVote(name, from, to) {
+  const body = {};
+  if (from) body[from] = { ".sv": { increment: -1 } };
+  if (to) body[to] = { ".sv": { increment: 1 } };
+  const res = await fetch(FB + "/votes/r" + loadedRound + "/" + fbKey(name) + ".json", { method: "PATCH", body: JSON.stringify(body) });
+  if (!res.ok) throw new Error("vote failed " + res.status);
+}
+const saveMine = () => { try { localStorage.setItem("tftd-votes-r" + loadedRound, JSON.stringify(mine)); } catch (err) {} };
+async function onVoteClick(e) {
   const b = e.target.closest(".vb");
-  if (!b) return;
+  if (!b || !roundInfo().open) return;   /* voting is off during the closed week */
   const name = b.closest(".card").dataset.name;
-  if (mine[name] === b.dataset.v) delete mine[name]; else mine[name] = b.dataset.v;   /* click again to undo */
-  try { localStorage.setItem("tftd-votes", JSON.stringify(mine)); } catch (err) {}
+  if (sending.has(name)) return;
+  const prev = mine[name], next = prev === b.dataset.v ? null : b.dataset.v;   /* click again to undo */
+  if (next) mine[name] = next; else delete mine[name];
+  if (FB) {
+    sending.add(name);
+    adjust(name, prev, next);
+    renderVotes();
+    try { await sendVote(name, prev, next); }
+    catch (err) {
+      if (prev) mine[name] = prev; else delete mine[name];
+      adjust(name, next, prev);
+      sending.delete(name);
+      flash("Could not save your vote. Check your connection and try again.");
+      return;
+    }
+    sending.delete(name);
+  }
+  saveMine();
   renderVotes();
 }
 vgrid.addEventListener("click", onVoteClick);
@@ -754,12 +876,12 @@ sideTab.addEventListener("click", () => {
 });
 document.getElementById("changes").innerHTML = CHANGES.length ? CHANGES.map(c =>
   `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
-  : `<p class="none-yet">No value changes yet. New changes show up here the second a vote round ends.</p>`;
+  : `<p class="none-yet">No value changes yet. New changes show up here once the creator updates the values.</p>`;
 
-const updateVotes = () => { refreshPlacement(); renderVotes(); };
+const updateVotes = () => { syncRound(); refreshPlacement(); renderVotes(); };
 updateVotes();
 loadVotes().then(updateVotes);
-setInterval(() => loadVotes().then(updateVotes), 60000);   /* rechecked every minute */
+setInterval(() => loadVotes().then(updateVotes), 30000);   /* global votes refresh every 30 seconds */
 
 /* ---------- VALUE CALCULATOR ----------
    layout: units panel | Offer | verdict | Receive | units panel

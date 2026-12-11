@@ -124,6 +124,9 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 .chg b{font-size:13px;white-space:nowrap}
 .chg.up b{color:#3ddc84}.chg.down b{color:#ff4d5e}
 .none-yet{color:var(--muted);font-size:14px;line-height:1.5}
+/* date header in Value Changes: a line above and below the date */
+.cdate{margin:18px 0 12px;padding:8px 0;text-align:center;font-weight:900;font-size:14px;letter-spacing:.5px;color:var(--cyan);border-top:2px solid var(--cyan-d);border-bottom:2px solid var(--cyan-d)}
+.cdate:first-child{margin-top:0}
 
 /* value calculator */
 .verdict{width:100%;margin:0;text-align:center;font-weight:800;font-size:18px;padding:12px 18px;border-radius:14px;border:2px solid #25384a;background:#0b141d;color:#c3d8e6}
@@ -290,6 +293,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 const UTTV = 100;
 const UTTV_IMG = "https://res.cloudinary.com/byjdyqnb/image/upload/v1789029463/uttv.webp";
 
+/* short link for the Shiny images below */
+const CL = "https://res.cloudinary.com/byjdyqnb/image/upload/";
+
 /* ---------- RARITIES: add or recolor here. Order = low to high. ---------- */
 const RARITIES = {
   common:    "#ffffff",
@@ -304,8 +310,8 @@ const RARITIES = {
   item:      "#9aa7b4"
 };
 
-/* ---------- DATA: { name, price, demand, imageUrl } -- put your own values in ----------
-   Shiny units are NOT listed here. They are built below from SHINY_RAW. */
+/* ---------- DATA: { name, price, demand, imageUrl } -- change any value by hand ----------
+   Shiny units are in the "shiny" list at the bottom, so you can edit them like every other unit. */
 
 const data = {
   epic: [
@@ -380,20 +386,20 @@ const data = {
     { name: "Zombie Titan TV", price: 450, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025840/Zombie_Titan_Tv_man.webp" },
     { name: "Zombie Titan TV (enraged)", price: 400, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025844/Zombie_Titan_Tv_man_Enraged.webp" },
     { name: "Titan Samurai (final)", price: 360, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025806/Samurai_Final.webp" },
-    { name: "Slotman", price: 2900, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025732/Slotman.webp" },
-    { name: "Slotman (highroller)", price: 4200, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025726/Slotman_highRoller.webp" },
+    { name: "Slotman", price: 2940, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025732/Slotman.webp" },
+    { name: "Slotman (highroller)", price: 4500, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025726/Slotman_highRoller.webp" },
     { name: "Energy TV Woman (scythe)", price: 1000, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025688/Scythe_Energy_Tv_Women.webp" },
     { name: "Enhanced Energy TV", price: 900, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
     { name: "Energy TV", price: 800, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789027396/etv.png" },
     { name: "Titan Drill", price: 700, demand: 3, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Drill_man" },
-    { name: "Bomb Woman", price: 1400, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025489/Bombwomen.webp" },
-    { name: "Bomb Woman (nuclear)", price: 1600, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025566/bomb_women_Nuclear.webp" },
+    { name: "Bomb Woman", price: 1850, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025489/Bombwomen.webp" },
+    { name: "Bomb Woman (nuclear)", price: 2000, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025566/bomb_women_Nuclear.webp" },
     { name: "Clock Woman", price: 600, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025412/Clock_Women.webp" },
     { name: "Clock Woman (future)", price: 1900, demand: 7, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/f_auto,q_auto/Clock_Women_future" }
   ],
   unobtainable: [
-    { name: "Titan Grill (full gas)", price: 4400, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025657/Titan_Grill_man_Full_Gas.webp" },
-    { name: "Titan Grill", price: 4500, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025615/Titan_Grill_man.webp" },
+    { name: "Titan Grill (full gas)", price: 4500, demand: 5, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025657/Titan_Grill_man_Full_Gas.webp" },
+    { name: "Titan Grill", price: 5000, demand: 4, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789025615/Titan_Grill_man.webp" },
     { name: "Grillmaster TV", price: 15, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789554920/Grill_Tv.webp" },
     { name: "Grillmaster TV (chef)", price: 22, demand: 2, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789473452/Chief.webp" },
     { name: "Witch TV Woman", price: 9, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115459/Witch.png" },
@@ -494,6 +500,97 @@ const data = {
     { name: "Red Flag", price: 1, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115448/red_flag.png" },
     { name: "Zombie Key", price: 0.35, demand: 1, imageUrl: "https://res.cloudinary.com/byjdyqnb/image/upload/v1789115459/Zombie_key.webp" },
     { name: "Crate Luck Potion", price: 45, demand: 1, imageUrl: "https://i.postimg.cc/zGJ2fn8f/adfas.webp" }
+  ],
+  /* SHINY UNITS: edit price / demand by hand like any other unit. In the All tab they always sit below Items, A to Z. */
+  shiny: [
+    { name: "Shiny Astro Titan Camera", price: 40, demand: 1, imageUrl: CL + "v1789029460/astro.webp" },
+    { name: "Shiny Beach Speaker", price: 10, demand: 1, imageUrl: CL + "v1789115433/beach_speaker_guy.png" },
+    { name: "Shiny Bomb Woman", price: 2800, demand: 1, imageUrl: CL + "v1789025489/Bombwomen.webp" },
+    { name: "Shiny Bomb Woman (nuclear)", price: 3200, demand: 3, imageUrl: CL + "v1789025566/bomb_women_Nuclear.webp" },
+    { name: "Shiny Bunny Racer Camera", price: 90, demand: 1, imageUrl: CL + "v1789027857/bunnyracer.webp" },
+    { name: "Shiny Bunny Racer Camera MK.2", price: 200, demand: 4, imageUrl: CL + "v1789027864/bunnyracermk.2.webp" },
+    { name: "Shiny Camera Woman 3.0", price: 10, demand: 1, imageUrl: CL + "v1789115433/Camera_women_3.0.png" },
+    { name: "Shiny Captain Camera", price: 2, demand: 1, imageUrl: CL + "v1789115433/captain_camera.png" },
+    { name: "Shiny Carrot Farmer Camera", price: 1, demand: 1, imageUrl: CL + "v1789115433/carrot_camera_guy.png" },
+    { name: "Shiny CH4D Camera", price: 600, demand: 1, imageUrl: CL + "v1789115434/Ch4D.png" },
+    { name: "Shiny Chainsaw Titan Camera", price: 150, demand: 2, imageUrl: CL + "v1789028268/chainsaw_utc.webp" },
+    { name: "Shiny Chief Scientist Camera (command)", price: 2, demand: 1, imageUrl: CL + "v1789473451/chief_camera.webp" },
+    { name: "Shiny Clock Woman", price: 1200, demand: 1, imageUrl: CL + "v1789025412/Clock_Women.webp" },
+    { name: "Shiny Clock Woman (future)", price: 4000, demand: 1, imageUrl: CL + "f_auto,q_auto/Clock_Women_future" },
+    { name: "Shiny Commander Camera", price: 12, demand: 4, imageUrl: CL + "v1789115436/commander.png" },
+    { name: "Shiny Dark Projector", price: 120, demand: 5, imageUrl: CL + "v1789473452/dark_projector.webp" },
+    { name: "Shiny Dark Projector (rental)", price: 200, demand: 5, imageUrl: CL + "v1789473452/dark_projector.webp" },
+    { name: "Shiny Dark Singularity", price: 30, demand: 1, imageUrl: CL + "v1789115437/dark_singularity.png" },
+    { name: "Shiny Dark Speaker 2.0", price: 1, demand: 1, imageUrl: CL + "v1789484052/dark_speaker_spear.png" },
+    { name: "Shiny Dark Speaker 2.0 (spear)", price: 2, demand: 1, imageUrl: CL + "v1789484052/dark_speaker_spear.png" },
+    { name: "Shiny Dave", price: 90, demand: 1, imageUrl: CL + "v1789029968/dave.webp" },
+    { name: "Shiny Diamond Camera Toilet", price: 200, demand: 1, imageUrl: CL + "v1789027871/diamond_toilet.webp" },
+    { name: "Shiny Energy TV", price: 1400, demand: 3, imageUrl: CL + "v1789027396/etv.png" },
+    { name: "Shiny Energy TV Woman (scythe)", price: 1600, demand: 1, imageUrl: CL + "v1789025688/Scythe_Energy_Tv_Women.webp" },
+    { name: "Shiny Engineer Camera", price: 25, demand: 3, imageUrl: CL + "v1789029955/engineer.webp" },
+    { name: "Shiny Enhanced Energy TV", price: 1500, demand: 1, imageUrl: CL + "v1789027396/etv.png" },
+    { name: "Shiny Enhanced Samurai Camera", price: 1, demand: 1, imageUrl: CL + "v1789115449/samurai_camera_guy_Enhanced.png" },
+    { name: "Shiny Enhanced Samurai TV", price: 1, demand: 1, imageUrl: CL + "v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Shiny Frankengineer", price: 2, demand: 1, imageUrl: CL + "v1789115439/frankengineer.png" },
+    { name: "Shiny Frankengineer (shocked)", price: 4, demand: 1, imageUrl: CL + "v1789115439/frankengineer.png" },
+    { name: "Shiny Glitch Camera", price: 20, demand: 1, imageUrl: CL + "v1789115440/Glitched_camera_guy.png" },
+    { name: "Shiny Golden Buzzsaw Camera", price: 12, demand: 1, imageUrl: CL + "v1789028639/golden_saw.webp" },
+    { name: "Shiny Golden Crusher Camera", price: 40, demand: 1, imageUrl: CL + "v1789028643/golden_crusher.webp" },
+    { name: "Shiny Golden Disabler Camera", price: 100, demand: 1, imageUrl: CL + "v1789028652/golden_disabler.webp" },
+    { name: "Shiny Golden Engineer Camera", price: 120, demand: 5, imageUrl: CL + "v1789028660/golden_engineer.webp" },
+    { name: "Shiny Golden Hero Speaker (revived)", price: 150, demand: 6, imageUrl: CL + "v1789028665/golden_hero.webp" },
+    { name: "Shiny Golden Mace Camera", price: 10, demand: 2, imageUrl: CL + "v1789028632/golden_mace.webp" },
+    { name: "Shiny Golden Scientist TV", price: 200, demand: 3, imageUrl: CL + "v1789028657/golden_scientist.webp" },
+    { name: "Shiny Grillmaster TV", price: 30, demand: 1, imageUrl: CL + "v1789554920/Grill_Tv.webp" },
+    { name: "Shiny Grillmaster TV (chef)", price: 44, demand: 2, imageUrl: CL + "v1789473452/Chief.webp" },
+    { name: "Shiny Hero Speaker", price: 26, demand: 1, imageUrl: CL + "v1789029956/hero.webp" },
+    { name: "Shiny Hero Speaker (revived)", price: 30, demand: 1, imageUrl: CL + "v1789115442/Hero_Revive.png" },
+    { name: "Shiny Infected Titan Speaker", price: 110, demand: 5, imageUrl: CL + "v1789481761/infected.png" },
+    { name: "Shiny Large Red Laser Camera", price: 70, demand: 1, imageUrl: CL + "v1789029964/large_laser.webp" },
+    { name: "Shiny Moyai", price: 1750, demand: 6, imageUrl: CL + "v1789473452/moyai.webp" },
+    { name: "Shiny Neko TV", price: 270, demand: 1, imageUrl: CL + "v1789027734/Nekotv.webp" },
+    { name: "Shiny Neko TV (fallen)", price: 2520, demand: 1, imageUrl: CL + "v1789027722/Neko_Tv_Fallen.webp" },
+    { name: "Shiny Overcharged Mech Camera", price: 130, demand: 2, imageUrl: CL + "v1789473452/overcharged_mech.webp" },
+    { name: "Shiny Overcharged Titan Speaker", price: 50, demand: 2, imageUrl: CL + "v1789029461/huts.webp" },
+    { name: "Shiny Overcharged Titan Speaker (knife)", price: 500, demand: 4, imageUrl: CL + "v1789028277/overcharged_speaker_guy_Knife.webp" },
+    { name: "Shiny Overclocked Signed Construction Camera", price: 9999, demand: 1, imageUrl: CL + "v1789499992/Construction_Camera.webp" },
+    { name: "Shiny Pirate Speaker Woman (cannon)", price: 2, demand: 1, imageUrl: CL + "v1789115446/Pirate.png" },
+    { name: "Shiny Prototype Camera Toilet", price: 20, demand: 1, imageUrl: CL + "v1789484053/Prototype.png" },
+    { name: "Shiny Radiant Singularity", price: 1000, demand: 1, imageUrl: CL + "v1789473452/Radiant.webp" },
+    { name: "Shiny Red Laser Camera", price: 20, demand: 1, imageUrl: CL + "v1789029961/laser.webp" },
+    { name: "Shiny Samurai Camera", price: 1, demand: 1, imageUrl: CL + "v1789115449/samurai_camera_guy.png" },
+    { name: "Shiny Samurai Speaker", price: 0.7, demand: 1, imageUrl: CL + "v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Shiny Samurai Speaker (gourd)", price: 1, demand: 2, imageUrl: CL + "v1789115449/Samurai_speaker_guy_Gourd.png" },
+    { name: "Shiny Samurai TV", price: 1, demand: 1, imageUrl: CL + "v1789115450/Samurai_Tv_Guy.png" },
+    { name: "Shiny Saw Titan Camera", price: 40, demand: 1, imageUrl: CL + "v1789029898/saw_utc.webp" },
+    { name: "Shiny Scientist TV", price: 8, demand: 1, imageUrl: CL + "v1789029958/scientist_tv.webp" },
+    { name: "Shiny Slotman", price: 3500, demand: 1, imageUrl: CL + "v1789025732/Slotman.webp" },
+    { name: "Shiny Slotman (highroller)", price: 7500, demand: 4, imageUrl: CL + "v1789025726/Slotman_highRoller.webp" },
+    { name: "Shiny Speaker Mortar", price: 2, demand: 1, imageUrl: CL + "v1789115444/mortar.png" },
+    { name: "Shiny Speaker Woman (katana)", price: 24, demand: 5, imageUrl: CL + "v1789481447/katana.png" },
+    { name: "Shiny Titan Camera", price: 20, demand: 5, imageUrl: CL + "v1789115500/Titan_Camera.png" },
+    { name: "Shiny Titan Cinema", price: 20, demand: 1, imageUrl: CL + "v1789029897/cinema.webp" },
+    { name: "Shiny Titan Drill", price: 1000, demand: 1, imageUrl: CL + "f_auto,q_auto/Drill_man" },
+    { name: "Shiny Titan Grill", price: 7000, demand: 4, imageUrl: CL + "v1789025615/Titan_Grill_man.webp" },
+    { name: "Shiny Titan Grill (full gas)", price: 6500, demand: 5, imageUrl: CL + "v1789025657/Titan_Grill_man_Full_Gas.webp" },
+    { name: "Shiny Titan Samurai (final)", price: 750, demand: 1, imageUrl: CL + "v1789025806/Samurai_Final.webp" },
+    { name: "Shiny Titan Samurai (head)", price: 40, demand: 1, imageUrl: CL + "v1789028282/samurai_titan_head.webp" },
+    { name: "Shiny Titan Samurai (lower)", price: 80, demand: 1, imageUrl: CL + "v1789028286/samurai_titan_lower.webp" },
+    { name: "Shiny Titan Samurai (upper)", price: 100, demand: 1, imageUrl: CL + "v1789028300/samurai_titan_upper.webp" },
+    { name: "Shiny Titan Sandcastle", price: 160, demand: 1, imageUrl: CL + "v1789028258/sandcastle.webp" },
+    { name: "Shiny Titan Sandcastle (fortified)", price: 180, demand: 4, imageUrl: CL + "v1789028264/sandcastle_fortified.webp" },
+    { name: "Shiny Titan Speaker", price: 20, demand: 5, imageUrl: CL + "v1789115453/Titan_speaker.png" },
+    { name: "Shiny Titan TV", price: 20, demand: 5, imageUrl: CL + "v1789115453/Titan_Tv.png" },
+    { name: "Shiny Toxic Titan Camera", price: 40, demand: 5, imageUrl: CL + "v1789029904/tutc.webp" },
+    { name: "Shiny Tub Engineer Camera (atomic)", price: 15, demand: 1, imageUrl: CL + "v1789115432/atomic.png" },
+    { name: "Shiny TV Woman (infernal)", price: 30, demand: 3, imageUrl: CL + "v1789115443/infernal.png" },
+    { name: "Shiny Upgraded Titan Camera", price: 40, demand: 4, imageUrl: CL + "v1789029900/utc.webp" },
+    { name: "Shiny Upgraded Titan Speaker", price: 20, demand: 4, imageUrl: CL + "v1789029902/uts.webp" },
+    { name: "Shiny Upgraded Titan TV", price: 180, demand: 3, imageUrl: CL + "v1789029463/uttv.webp" },
+    { name: "Shiny Witch Tv", price: 18, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1791948499/Witch_Tv.png" },
+    { name: "Shiny Witch Tv Broom", price: 20, demand: 1, imageUrl: "https://res.cloudinary.com/rkxclrso/image/upload/v1791948490/Witch_Tv_Evo.png" },
+    { name: "Shiny Zombie Titan TV", price: 800, demand: 1, imageUrl: CL + "v1789025840/Zombie_Titan_Tv_man.webp" },
+    { name: "Shiny Zombie Titan TV (enraged)", price: 700, demand: 3, imageUrl: CL + "v1789025844/Zombie_Titan_Tv_man_Enraged.webp" }
   ]
 };
 
@@ -502,77 +599,6 @@ const rank = Object.keys(RARITIES);
 const all = [];
 for (const r in data) data[r].forEach(({ name, price, demand, imageUrl }) => {
   all.push({ name, price, demand, rarity: r, imageUrl: imageUrl || "" });
-});
-
-/* ---------- SHINY UNITS ----------
-   Shiny value = main unit value x 2, unless listed in SHINY_X (a different multiplier)
-   or SHINY_FIXED (an exact value). Shiny images are copied from the main unit unless
-   listed in SHINY_IMG. SHINY_RAW = [name without "Shiny ", demand]. */
-const SHINY_X = {                       /* key = main unit name in lowercase */
-  "clock woman (future)": 2.2,          /* 1900 -> 4180 */
-  "energy tv": 1.8,
-  "enhanced energy tv": 1.7,
-  "energy tv woman (scythe)": 1.6,
-  "titan drill": 1.5,
-  "ch4d camera": 1.8
-};
-const SHINY_FIXED = {                   /* exact shiny values */
-  "Shiny Titan Samurai (final)": 750,
-  "Shiny Overcharged Titan Speaker (knife)": 600
-};
-const SHINY_OWN = {                     /* shinies with no main unit keep their own value */
-  "Shiny Overclocked Signed Construction Camera": 173.25,
-  "Shiny Dark Speaker 2.0 (spear)": 2,
-  "Shiny Dark Speaker 2.0": 1
-};
-const SHINY_ALIAS = {                   /* shiny name -> main unit name when they differ */
-  "Upgraded Titan TV": "Upgraded Titan TV (UTTV)",
-  "Neko TV (fallen)": "Neko (fallen)",
-  "Witch Tv": "Witch TV Woman",
-  "Witch Tv Broom": "Witch TV Woman (broom)"
-};
-const SHINY_IMG = {                     /* shiny images that differ from the main unit */
-  "Shiny Overclocked Signed Construction Camera": "https://res.cloudinary.com/byjdyqnb/image/upload/v1789499992/Construction_Camera.webp",
-  "Shiny Prototype Camera Toilet": "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484053/Prototype.png",
-  "Shiny Dark Speaker 2.0 (spear)": "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484052/dark_speaker_spear.png",
-  "Shiny Dark Speaker 2.0": "https://res.cloudinary.com/byjdyqnb/image/upload/v1789484052/dark_speaker_spear.png",
-  "Shiny Witch Tv": "https://res.cloudinary.com/rkxclrso/image/upload/v1791948499/Witch_Tv.png",
-  "Shiny Witch Tv Broom": "https://res.cloudinary.com/rkxclrso/image/upload/v1791948490/Witch_Tv_Evo.png"
-};
-const SHINY_RAW = [
-  ["Samurai Camera",1],["Samurai TV",1],["Samurai Speaker",1],["Samurai Speaker (gourd)",2],
-  ["Enhanced Samurai TV",1],["Enhanced Samurai Camera",1],["CH4D Camera",1],["Titan Drill",1],
-  ["Overclocked Signed Construction Camera",1],["Overcharged Mech Camera",2],["Bunny Racer Camera MK.2",4],
-  ["Overcharged Titan Speaker (knife)",4],["Chainsaw Titan Camera",2],["Titan Samurai (lower)",1],
-  ["Titan Samurai (upper)",1],["Titan Samurai (head)",1],["Dark Projector",5],["Dark Projector (rental)",5],
-  ["Titan Samurai (final)",1],["Clock Woman (future)",1],["Slotman",1],["Slotman (highroller)",4],
-  ["Bomb Woman",1],["Bomb Woman (nuclear)",3],["Energy TV Woman (scythe)",1],["Zombie Titan TV",1],
-  ["Zombie Titan TV (enraged)",3],["Titan Grill",4],["Titan Grill (full gas)",5],["Enhanced Energy TV",1],
-  ["Energy TV",3],["Clock Woman",1],["Dark Singularity",1],["Radiant Singularity",1],["Golden Scientist TV",3],
-  ["Upgraded Titan TV",3],["Dave",1],["Golden Hero Speaker (revived)",6],["Titan Sandcastle (fortified)",4],
-  ["Astro Titan Camera",1],["Overcharged Titan Speaker",2],["Infected Titan Speaker",5],["Golden Engineer Camera",5],
-  ["Golden Crusher Camera",1],["Golden Mace Camera",2],["Toxic Titan Camera",5],["Glitch Camera",1],
-  ["Upgraded Titan Camera",4],["Upgraded Titan Speaker",4],["Titan Cinema",1],["Carrot Farmer Camera",1],
-  ["Bunny Racer Camera",1],["Prototype Camera Toilet",1],["Diamond Camera Toilet",1],["Moyai",6],
-  ["Neko TV (fallen)",1],["Neko TV",1],["Titan Sandcastle",1],["Titan TV",5],["Titan Speaker",5],["Titan Camera",5],
-  ["Beach Speaker",1],["Grillmaster TV",1],["Grillmaster TV (chef)",2],["Scientist TV",1],
-  ["Pirate Speaker Woman (cannon)",1],["Frankengineer",1],["Frankengineer (shocked)",1],
-  ["Tub Engineer Camera (atomic)",1],["Engineer Camera",3],["Red Laser Camera",1],["Dark Speaker 2.0 (spear)",1],
-  ["Dark Speaker 2.0",1],["Camera Woman 3.0",1],["Speaker Woman (katana)",5],["TV Woman (infernal)",3],
-  ["Saw Titan Camera",1],["Hero Speaker (revived)",1],["Hero Speaker",1],["Golden Buzzsaw Camera",1],
-  ["Golden Disabler Camera",1],["Large Red Laser Camera",1],["Speaker Mortar",1],["Chief Scientist Camera (command)",1],
-  ["Commander Camera",4],["Captain Camera",1],["Witch Tv",1],["Witch Tv Broom",1]
-];
-const mainByName = {};
-all.forEach(u => { mainByName[u.name.toLowerCase()] = u; });
-SHINY_RAW.forEach(([short, demand]) => {
-  const name = "Shiny " + short;
-  const m = mainByName[(SHINY_ALIAS[short] || short).toLowerCase()];
-  let price;
-  if (SHINY_FIXED[name] !== undefined) price = SHINY_FIXED[name];
-  else if (m) price = +(m.price * (SHINY_X[m.name.toLowerCase()] || 2)).toFixed(2);
-  else price = SHINY_OWN[name] || 0;
-  all.push({ name, price, demand, rarity: "shiny", imageUrl: SHINY_IMG[name] || (m ? m.imageUrl : "") });
 });
 
 /* rarity tabs: [rarity key, label] */
@@ -596,14 +622,24 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function render() {
   const term = q.value.trim().toLowerCase();
-  const list = all.filter(u => (filter === "all" || u.rarity === filter) && (!term || u.name.toLowerCase().includes(term) || u.rarity.includes(term)));
+  let list = all.filter(u => (filter === "all" || u.rarity === filter) && (!term || u.name.toLowerCase().includes(term) || u.rarity.includes(term)));
   const s = sortEl.value;
-  list.sort((a, b) =>
+  const byChosenSort = (a, b) =>
     s === "price-desc" ? b.price - a.price :
     s === "price-asc" ? a.price - b.price :
     s === "demand-desc" ? b.demand - a.demand :
     s === "rarity-desc" ? rank.indexOf(b.rarity) - rank.indexOf(a.rarity) :
-    a.name.localeCompare(b.name));
+    a.name.localeCompare(b.name);
+
+  if (filter === "all") {
+    /* All tab: everything else follows the Sort dropdown, then the Shiny units sit below Items, A to Z */
+    const main  = list.filter(u => u.rarity !== "shiny").sort(byChosenSort);
+    const shiny = list.filter(u => u.rarity === "shiny").sort((a, b) => a.name.localeCompare(b.name));
+    list = main.concat(shiny);
+  } else {
+    list.sort(byChosenSort);
+  }
+
   grid.innerHTML = list.length ? list.map(u => `
     <div class="card ${u.rarity}" data-name="${esc(u.name)}" style="--c:${RARITIES[u.rarity]}"><div class="edge"><div class="in">
       <div class="imgbox"><img src="${esc(u.imageUrl)}" alt="" loading="lazy"></div>
@@ -640,22 +676,27 @@ render();
 /* ---------- VOTES ----------
    VOTE_COUNTS = the totals everyone has cast, e.g. "Slotman": { raise: 120, stable: 30, drop: 80 }
    A player's own pick is saved in their browser and added on top of these totals.
-   CHANGES = what the side panel shows after a round ends, e.g. { name: "Slotman", from: 100, to: 145 } */
+
+   CHANGES = what the Value Changes side panel shows. One block per date, NEWEST FIRST.
+   To add a new round, copy a block, paste it at the TOP of the list, and change the date and the values:
+   { date: "December 25, 2026", changes: [ { name: "Slotman", from: 2940, to: 3000 } ] } */
 const VOTE_COUNTS = {};
 const CHANGES = [
-  { name: "Titan Grill (full gas)", from: 5220, to: 4500 },
-  { name: "Titan Grill", from: 5670, to: 5000 },
-  { name: "Slotman (highroller)", from: 3870, to: 4500 },
-  { name: "Bomb Woman (nuclear)", from: 1890, to: 2000 },
-  { name: "Bomb Woman", from: 1710, to: 1850 },
-  { name: "Clock Woman (future)", from: 1710, to: 1900 },
-  { name: "Slotman", from: 2790, to: 2940 },
-  { name: "Shiny Radiant Singularity", from: 900, to: 1050 },
-  { name: "Shiny Overclocked Signed Construction Camera", from: 157.5, to: 173.25 },
-  { name: "Grillmaster TV (chef)", from: 20, to: 22 },
-  { name: "Shiny Grillmaster TV (chef)", from: 40, to: 44 },
-  { name: "Shiny Moyai", from: 1800, to: 1750 },
-  { name: "Shiny Diamond Camera Toilet", from: 270, to: 243 }
+  { date: "December 11, 2026", changes: [
+    { name: "Titan Grill (full gas)", from: 5220, to: 4500 },
+    { name: "Titan Grill", from: 5670, to: 5000 },
+    { name: "Slotman (highroller)", from: 3870, to: 4500 },
+    { name: "Bomb Woman (nuclear)", from: 1890, to: 2000 },
+    { name: "Bomb Woman", from: 1710, to: 1850 },
+    { name: "Clock Woman (future)", from: 1710, to: 1900 },
+    { name: "Slotman", from: 2790, to: 2940 },
+    { name: "Shiny Radiant Singularity", from: 900, to: 1050 },
+    { name: "Shiny Overclocked Signed Construction Camera", from: 157.5, to: 173.25 },
+    { name: "Grillmaster TV (chef)", from: 20, to: 22 },
+    { name: "Shiny Grillmaster TV (chef)", from: 40, to: 44 },
+    { name: "Shiny Moyai", from: 1800, to: 1750 },
+    { name: "Shiny Diamond Camera Toilet", from: 270, to: 243 }
+  ] }
 ];
 /* Optional: link to a .json file with the live totals, e.g. "votes.json" in your repo:
    { "Slotman": { "raise": 120, "stable": 30, "drop": 80 } }
@@ -917,8 +958,12 @@ sideTab.addEventListener("click", () => {
   const open = side.classList.toggle("open");
   sideTab.setAttribute("aria-expanded", open);
 });
-document.getElementById("changes").innerHTML = CHANGES.length ? CHANGES.map(c =>
-  `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
+/* each date gets a line above and below it, then that date's changes */
+document.getElementById("changes").innerHTML = CHANGES.length ? CHANGES.map(b =>
+  `<div class="cdate">${esc(b.date)}</div>` +
+  b.changes.map(c =>
+    `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
+).join("")
   : `<p class="none-yet">No value changes yet. New changes show up here once the creator updates the values.</p>`;
 
 const updateVotes = () => { syncRound(); refreshPlacement(); renderVotes(); };

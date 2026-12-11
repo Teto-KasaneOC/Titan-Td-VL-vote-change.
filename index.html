@@ -101,6 +101,17 @@ select:hover,select:focus{border-color:var(--cyan);outline:0}
 .wrow .wr{font-weight:800;font-size:14px}
 .wrow .wr.raise{color:#3ddc84}.wrow .wr.drop{color:#ff4d5e}
 .wrow .wv{font-weight:800;font-size:14px;color:#c3d8e6;white-space:nowrap}
+.vlive{max-width:780px;margin:14px auto 0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#c3d8e6;text-align:center}
+.vlive i{width:10px;height:10px;border-radius:50%;background:#ffc21a;display:inline-block;flex:none}
+.vlive.live i{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.vlive.error i{background:#ff4d5e;box-shadow:0 0 8px #ff4d5e}
+.vlive button{font:inherit;font-weight:800;font-size:12px;color:var(--cyan);background:transparent;border:2px solid var(--cyan-d);border-radius:8px;padding:3px 10px;cursor:pointer}
+.vlive button:hover{background:var(--cyan);color:#021018}
+.vstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:780px;margin:12px auto 0}
+.vstat{background:#0b141d;border:2px solid #1f3a50;border-radius:14px;padding:10px 8px;text-align:center}
+.vstat b{display:block;font-size:24px;font-weight:900}
+.vstat span{font-size:12px;color:var(--muted);font-weight:700}
+.vstat.r b{color:#3ddc84}.vstat.d b{color:#ff4d5e}.vstat.s b{color:#8fb3cc}
 .vb.raise{--b:#3ddc84}.vb.stable{--b:#8fb3cc}.vb.drop{--b:#ff4d5e}
 
 /* side panel */
@@ -652,8 +663,9 @@ const CHANGES = [
 /* GLOBAL VOTES (Firebase Realtime Database): paste your database URL here, e.g.
    "https://your-project-default-rtdb.firebaseio.com"  (no slash at the end).
    Empty = votes stay local to each browser (or use VOTES_URL below). */
-const FIREBASE_URL = "https://console.firebase.google.com/project/global-votes/database/global-votes-default-rtdb/data/~2F";
+const FIREBASE_URL = "https://global-votes-default-rtdb.firebaseio.com";
 const FB = FIREBASE_URL.replace(/\/+$/, "");
+let fbStatus = { state: FB ? "wait" : "off", at: null, msg: "" };
 const fbKey = n => n.replace(/[^A-Za-z0-9]+/g, "_");   /* Firebase keys cannot contain . $ # [ ] / */
 const VOTES_URL = "";
 async function loadVotes() {
@@ -662,14 +674,20 @@ async function loadVotes() {
     if (!info.started || sending.size) return;
     try {
       const res = await fetch(FB + "/votes/r" + info.round + ".json", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) {
+        fbStatus = { state: "error", at: fbStatus.at, msg: "The database answered " + res.status + (res.status === 401 || res.status === 403 ? " (check the Firebase rules)." : ".") };
+        return;
+      }
       const j = (await res.json()) || {};
       Object.keys(VOTE_COUNTS).forEach(k => delete VOTE_COUNTS[k]);
       all.forEach(u => {
         const v = j[fbKey(u.name)];
         if (v) VOTE_COUNTS[u.name] = { raise: v.raise || 0, stable: v.stable || 0, drop: v.drop || 0 };
       });
-    } catch (e) {}
+      fbStatus = { state: "live", at: new Date(), msg: "" };
+    } catch (e) {
+      fbStatus = { state: "error", at: fbStatus.at, msg: "Cannot reach the database. Check the FIREBASE_URL." };
+    }
     return;
   }
   if (!VOTES_URL) return;
@@ -773,7 +791,7 @@ function voteCard(u) {
     <div class="vbar${n ? "" : " none"}"><i style="width:${o.pct === null ? 0 : o.pct}%"></i></div>
     <div class="vtxt"><span class="r">Raise ${o.pct === null ? 0 : o.pct}%</span><span class="d">Drop ${o.pct === null ? 0 : 100 - o.pct}%</span></div>
     <div class="res ${o.cls}">${o.label}</div>
-    <div class="vcount">${n} vote${n === 1 ? "" : "s"}</div>
+    <div class="vcount">${t.raise} raise · ${t.stable} stable · ${t.drop} drop</div>
     <div class="vbtns">${btn("raise", "Vote Raise")}${btn("stable", "Vote Stable")}${btn("drop", "Vote Drop")}</div>
   </div></div></div>`;
 }
@@ -786,6 +804,30 @@ function baseStatusHTML() {
     : `<div class="vstatus closed">Voting is closed this week. Winners of the week are shown below. Voting opens again in ${timeLeft(i.ms)}.</div>`;
 }
 const statusHTML = () => baseStatusHTML() + (voteMsg ? `<div class="vstatus closed">${esc(voteMsg)}</div>` : "");
+function liveHTML() {
+  let cls = "", txt;
+  if (!FB) txt = "Global votes are not connected. Votes are only saved on this device.";
+  else if (fbStatus.state === "live") { cls = "live"; txt = "Global votes: live. Last updated " + fbStatus.at.toLocaleTimeString() + ". Refreshes every 30 seconds."; }
+  else if (fbStatus.state === "error") { cls = "error"; txt = "Global votes: connection problem. " + fbStatus.msg; }
+  else txt = "Global votes: connecting...";
+  return `<div class="vlive ${cls}"><i></i><span>${esc(txt)}</span>${FB ? '<button class="vrefresh">Refresh now</button>' : ""}</div>`;
+}
+function statsHTML(isShiny) {
+  const t = { raise: 0, stable: 0, drop: 0 }; let units = 0;
+  all.filter(u => (u.rarity === "shiny") === isShiny).forEach(u => {
+    const x = tally(u.name);
+    t.raise += x.raise; t.stable += x.stable; t.drop += x.drop;
+    if (x.raise + x.stable + x.drop) units++;
+  });
+  const tot = t.raise + t.stable + t.drop;
+  return `<div class="vstats">
+    <div class="vstat"><b>${fmt(tot)}</b><span>${FB ? "Global votes" : "Votes on this device"}</span></div>
+    <div class="vstat r"><b>${fmt(t.raise)}</b><span>Raise</span></div>
+    <div class="vstat s"><b>${fmt(t.stable)}</b><span>Stable</span></div>
+    <div class="vstat d"><b>${fmt(t.drop)}</b><span>Drop</span></div>
+    <div class="vstat"><b>${units}</b><span>Units voted on</span></div>
+  </div>`;
+}
 function winnersHTML(isShiny) {
   const rows = all.filter(u => (u.rarity === "shiny") === isShiny)
     .map(u => ({ u, o: outcome(u), n: act(u.name) }))
@@ -813,7 +855,7 @@ function renderVoteSet(gridEl, qEl, isShiny) {
       (items.length ? `<div class="grid">${items.map(voteCard).join("")}</div>` : `<p class="none-yet">No units here yet.</p>`) + `</section>`;
   }).join("");
   const info = roundInfo();
-  gridEl.innerHTML = statusHTML() + (info.started && !info.open ? winnersHTML(isShiny) : "") +
+  gridEl.innerHTML = statusHTML() + liveHTML() + statsHTML(isShiny) + (info.started && !info.open ? winnersHTML(isShiny) : "") +
     (html || `<p class="empty">Nothing matches that search.</p>`);
 }
 function renderVotes() {
@@ -867,6 +909,7 @@ async function onVoteClick(e) {
 }
 vgrid.addEventListener("click", onVoteClick);
 svgrid.addEventListener("click", onVoteClick);
+document.addEventListener("click", e => { if (e.target.closest(".vrefresh")) loadVotes().then(updateVotes); });
 
 /* ---------- side panel ---------- */
 const side = document.getElementById("side"), sideTab = document.getElementById("sideTab");

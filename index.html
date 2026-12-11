@@ -958,13 +958,74 @@ sideTab.addEventListener("click", () => {
   const open = side.classList.toggle("open");
   sideTab.setAttribute("aria-expanded", open);
 });
+/* ---------- AUTO VALUE CHANGES (reads your GitHub commits) ----------
+   Fill in GITHUB_REPO and the page compares the values in each commit of this file with the commit before it.
+   Every commit that changed a value becomes a dated block in the panel, newest first, with the old and new value.
+   The date is the commit date. Your repo must be public. Leave GITHUB_REPO empty to use only the manual CHANGES list. */
+const GITHUB_REPO = "";          /* example: "yourname/titan-td-values" */
+const GITHUB_BRANCH = "main";    /* the branch your site is published from */
+const GITHUB_FILE = "index.html";/* the path of this file in the repo */
+const MAX_COMMITS = 30;          /* how many recent commits to look back through */
+
+const changesEl = document.getElementById("changes");
 /* each date gets a line above and below it, then that date's changes */
-document.getElementById("changes").innerHTML = CHANGES.length ? CHANGES.map(b =>
-  `<div class="cdate">${esc(b.date)}</div>` +
-  b.changes.map(c =>
-    `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
-).join("")
-  : `<p class="none-yet">No value changes yet. New changes show up here once the creator updates the values.</p>`;
+function drawChanges(blocks) {
+  changesEl.innerHTML = blocks.length ? blocks.map(b =>
+    `<div class="cdate">${esc(b.date)}</div>` +
+    b.changes.map(c =>
+      `<div class="chg ${c.to >= c.from ? "up" : "down"}"><span>${esc(c.name)}</span><b>${fmt(c.from)} to ${fmt(c.to)}</b></div>`).join("")
+  ).join("")
+    : `<p class="none-yet">No value changes yet. New changes show up here once the creator updates the values.</p>`;
+}
+drawChanges(CHANGES);
+
+/* read { unit name: price } out of the source text of an old version of this file */
+function valuesFromSource(src) {
+  const a = src.indexOf("const data = {"), b = src.indexOf("/* ---------- build the list");
+  if (a < 0 || b < 0 || b < a) return null;
+  try {
+    const d = new Function("CL", src.slice(a, b) + "\nreturn data;")(CL);
+    const out = {};
+    for (const r in d) d[r].forEach(u => { out[u.name] = u.price; });
+    return out;
+  } catch (e) { return null; }
+}
+async function loadAutoChanges() {
+  if (!GITHUB_REPO) return;
+  const KEY = "tftd-auto-changes";
+  try {   /* reuse the last result for 10 minutes so GitHub's rate limit is not hit */
+    const c = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (c && c.repo === GITHUB_REPO && Date.now() - c.t < 600000) { if (c.blocks.length) drawChanges(c.blocks); return; }
+  } catch (e) {}
+  try {
+    const api = "https://api.github.com/repos/" + GITHUB_REPO + "/commits?sha=" + encodeURIComponent(GITHUB_BRANCH) +
+                "&path=" + encodeURIComponent(GITHUB_FILE) + "&per_page=" + MAX_COMMITS;
+    const commits = await (await fetch(api)).json();
+    if (!Array.isArray(commits) || commits.length < 2) return;
+    const vals = await Promise.all(commits.map(c =>
+      fetch("https://raw.githubusercontent.com/" + GITHUB_REPO + "/" + c.sha + "/" + GITHUB_FILE)
+        .then(r => r.ok ? r.text() : null).then(t => t && valuesFromSource(t)).catch(() => null)));
+    const blocks = [];
+    for (let i = 0; i < commits.length - 1; i++) {   /* commits[0] is the newest */
+      const now = vals[i], before = vals[i + 1];
+      if (!now || !before) continue;
+      const date = new Date(commits[i].commit.committer.date).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      let block = blocks.find(b => b.date === date);
+      for (const name in now) {
+        if (!(name in before) || before[name] === now[name]) continue;
+        if (!block) { block = { date, changes: [] }; blocks.push(block); }
+        const same = block.changes.find(x => x.name === name);
+        if (same) same.from = before[name];   /* changed twice on the same day: show first old value to last new value */
+        else block.changes.push({ name, from: before[name], to: now[name] });
+      }
+      if (block) block.changes = block.changes.filter(x => x.from !== x.to);
+    }
+    const shown = blocks.filter(b => b.changes.length);
+    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), repo: GITHUB_REPO, blocks: shown })); } catch (e) {}
+    if (shown.length) drawChanges(shown);
+  } catch (e) {}
+}
+loadAutoChanges();
 
 const updateVotes = () => { syncRound(); refreshPlacement(); renderVotes(); };
 updateVotes();
